@@ -1,3 +1,4 @@
+
 # Bank Database Design 
 
 ## Project Description
@@ -74,4 +75,7 @@ The full SQL script is available in [BankDB.sql](BankDB.sql).
 - [Aroub Alzoubi](https://github.com/aroubzoubii-wq)
 - [Ibrahim Rajou](https://github.com/IbrahimRajou)
 - [Mahmoud Youssuf](https://github.com/MahmoudYoussuf)
+
+=======
+# bank-management-system
 
