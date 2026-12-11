@@ -34,16 +34,18 @@ The diagram includes:
 ```mermaid
 erDiagram
     BRANCH {
-        int branch_no PK "identity"
+        int branch_no PK "IDENTITY"
         varchar(255) branch_address "NOT NULL"
-        int manager_e_id FK, UK "NULL allowed, works in this branch"
+        int manager_e_id FK, UK "NULL allowed"
     }
+
     BRANCH_PHONE {
         int branch_no PK, FK "ON DELETE CASCADE"
         varchar(20) phone PK "CHECK 8-15 digits"
     }
+
     EMPLOYEE {
-        int e_id PK "identity"
+        int e_id PK "IDENTITY"
         char(14) ssn UK "NOT NULL, CHECK 14 digits"
         varchar(50) fname "NOT NULL"
         varchar(50) mname
@@ -55,9 +57,10 @@ erDiagram
         char(1) gender "NOT NULL, CHECK M or F"
         varchar(50) nationality "NOT NULL"
         varchar(50) position "NOT NULL"
-        numeric salary "NOT NULL, (12,2), CHECK above 0"
+        number(12,2) salary "NOT NULL, CHECK above 0"
         int branch_no FK "NOT NULL"
     }
+
     CLIENT {
         char(14) ssn PK "CHECK 14 digits"
         varchar(50) fname "NOT NULL"
@@ -71,35 +74,40 @@ erDiagram
         char(1) gender "NOT NULL, CHECK M or F"
         varchar(50) nationality "NOT NULL"
     }
+
     ACCOUNT {
-        bigint account_no PK "identity"
+        bigint account_no PK "IDENTITY"
         varchar(34) iban UK "NOT NULL, CHECK IBAN format"
-        numeric balance "NOT NULL, (15,2), DEFAULT 0, CHECK 0 or more"
+        number(15,2) balance "NOT NULL, DEFAULT 0, CHECK >= 0"
         char(3) currency "NOT NULL, DEFAULT EGP"
-        varchar(20) account_type "CHECK Savings, Current, Fixed_Deposit"
-        varchar(20) account_status "DEFAULT Active, CHECK Active, Frozen, Closed"
+        varchar(20) account_type "NOT NULL, CHECK Savings, Current, Fixed_Deposit"
+        varchar(20) account_status "NOT NULL, DEFAULT Active, CHECK Active, Frozen, Closed"
         date created_date "NOT NULL, DEFAULT today"
         char(14) client_ssn FK "NOT NULL"
         int branch_no FK "NOT NULL"
     }
+
     CARD {
-        char(16) card_no PK "CHECK 16 digits"
+        int card_id PK "IDENTITY"
+        varchar(255) card_token UK "NOT NULL"
+        char(4) card_last4 "NOT NULL, CHECK 4 digits"
         varchar(20) card_type "NOT NULL, CHECK Debit, Credit, Prepaid"
         date exp_date "NOT NULL"
         bigint account_no FK "NOT NULL, ON DELETE CASCADE"
     }
+
     TRANSACTIONS {
-        bigint transaction_no PK "identity"
+        bigint transaction_no PK "IDENTITY"
         varchar(20) transaction_type "NOT NULL, CHECK Deposit, Withdraw, Transfer"
-        timestamptz transaction_date "NOT NULL, DEFAULT now"
-        numeric transaction_amount "NOT NULL, (15,2), CHECK above 0"
+        timestamp_with_time_zone transaction_date "NOT NULL, DEFAULT current timestamp"
+        number(15,2) transaction_amount "NOT NULL, CHECK above 0"
         bigint from_account FK "NULL in Deposit"
         bigint to_account FK "NULL in Withdraw"
     }
 
     EMPLOYEE |o--|| BRANCH : "Manage (1:1)"
     BRANCH ||--|{ EMPLOYEE : "Work_In (1:N)"
-    BRANCH ||--o{ BRANCH_PHONE : "has (1:N)"
+    BRANCH ||--o{ BRANCH_PHONE : "Has (1:N)"
     BRANCH ||--o{ ACCOUNT : "Opened_At (1:N)"
     CLIENT ||--o{ ACCOUNT : "Has (1:N)"
     ACCOUNT ||--o{ CARD : "Has_Card (1:N)"
