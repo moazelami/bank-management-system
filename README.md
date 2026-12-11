@@ -26,13 +26,80 @@ The design is implemented in SQL under the [database](database) folder, with sam
 The ER diagram illustrates the structure of a banking database system and how its main entities are related.  
 
 The diagram includes:
-- Seven entities representing the main components
-- Nine relationships:
-  - Three many-to-many relationships
+- Six entities representing the main components
+- Six relationships:
   - Five one-to-many relationships
   - One one-to-one relationship
 
-![ER Diagram](docs/BankDB-ER-Diagram.jpg)  
+```mermaid
+erDiagram
+    BRANCH {
+        int Branch_NO PK
+        string Branch_Address
+        string Phone "multivalued"
+        int Manager_E_ID FK "unique, Manage 1:1"
+    }
+    EMPLOYEE {
+        int E_ID PK
+        string SSN UK
+        string FName
+        string MName
+        string LName
+        string Address
+        string Phone
+        string Email
+        date DOB
+        string Gender
+        string Nationality
+        string Position
+        decimal Salary
+        int Branch_NO FK "Work_In"
+    }
+    CLIENT {
+        string SSN PK
+        string FName
+        string MName
+        string LName
+        string City
+        string Street
+        string Phone
+        string Email
+        date DOB
+        string Gender
+        string Nationality
+    }
+    ACCOUNT {
+        int Account_NO PK
+        string IBAN UK
+        decimal Balance
+        string Currency
+        string Account_Type
+        string Account_Status
+        date Created_Date
+        string Client_SSN FK "Has"
+        int Branch_NO FK "Opened_At"
+    }
+    CARD {
+        int Card_NO PK
+        string Card_Type
+        date Exp_Date
+        int Account_NO FK "Has_Card"
+    }
+    TRANSACTION {
+        int Transaction_NO PK
+        string Transaction_Type
+        date Transaction_Date
+        decimal Transaction_Amount
+        int Account_NO FK "Perform"
+    }
+
+    EMPLOYEE |o--|| BRANCH : "Manage (1:1)"
+    BRANCH ||--|{ EMPLOYEE : "Work_In (1:N)"
+    BRANCH ||--o{ ACCOUNT : "Opened_At (1:N)"
+    CLIENT ||--o{ ACCOUNT : "Has (1:N)"
+    ACCOUNT ||--o{ CARD : "Has_Card (1:N)"
+    ACCOUNT ||--o{ TRANSACTION : "Perform (1:N)"
+```
 
 ## Mapping 
 The relational mapping shows how the ER diagram is converted into database tables.  
@@ -107,7 +174,6 @@ The database was implemented using **Oracle SQL**. The SQL scripts are available
 Full documentation of every SQL file and database object is available in [docs/ex.md](docs/ex.md).
 
 The design documents are available in the [docs](docs) folder:
-- [BankDB-ER-Diagram.jpg](docs/BankDB-ER-Diagram.jpg)
 - [BankDB-Relational-Mapping.jpg](docs/BankDB-Relational-Mapping.jpg)
 - [BankDB-Normalization-Picture1.jpg](docs/BankDB-Normalization-Picture1.jpg)
 - [BankDB-Normalization-Picture2.jpg](docs/BankDB-Normalization-Picture2.jpg)
