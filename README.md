@@ -235,17 +235,6 @@ ORACLE_PASSWORD=change_me_sys
 ORACLE_SERVICE_NAME=FREEPDB1
 ```
 
-| Variable | Purpose |
-| --- | --- |
-| `APP_PORT` | Host port for the stack |
-| `DB_USER` | Oracle application schema user. Keep this as `bank` because the SQL scripts use the `bank` schema. |
-| `DB_PASSWORD` | Password for the `bank` application user |
-| `ORACLE_PASSWORD` | Password for the Oracle `SYS` and `SYSTEM` users |
-| `ORACLE_SERVICE_NAME` | Oracle service name, `FREEPDB1` for Oracle Database Free |
-| `ORACLE_HOST_PORT` | Only used if you uncomment the optional Oracle port mapping in `docker-compose.yml` |
-
-`docker-compose.yml` provides local-development defaults when a variable is missing, but you should set your own passwords in `.env`. Never commit `.env`.
-
 ### 2. Start the stack
 
 ```bash
