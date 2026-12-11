@@ -25,7 +25,7 @@ CREATE TABLE Account(
 
 CREATE TABLE Card(
     Card_NO VARCHAR2(16) PRIMARY KEY,
-    Client_ VARCHAR2(9) NOT NULL REFERENCES Client () ON DELETE CASCADE,
+    Client_SSN VARCHAR2(9) NOT NULL REFERENCES Client (SSN) ON DELETE CASCADE,
     Card_Type VARCHAR2(7) CHECK (Card_Type IN ('Debit', 'Credit', 'Prepaid')) NOT NULL,
     PIN NUMBER(4) CHECK (PIN BETWEEN 1000 AND 9999) NOT NULL,
     CVC NUMBER(3) CHECK (CVC BETWEEN 100 AND 999) NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE Card(
 
 CREATE TABLE loan(
     Loan_NO INTEGER PRIMARY KEY, 
-    Client_ VARCHAR2(9) NOT NULL REFERENCES Client () ON DELETE CASCADE,
+    Client_SSN VARCHAR2(9) NOT NULL REFERENCES Client (SSN) ON DELETE CASCADE,
     Start_Date DATE NOT NULL,
     Repayment_term_Month INTEGER CHECK (Repayment_term_Month > 0) NOT NULL,
     Due_Date DATE NOT NULL,
@@ -59,12 +59,12 @@ CREATE TABLE Employee(
     Fname VARCHAR2(20) NOT NULL,
     Mname VARCHAR2(20) NOT NULL,
     Lname VARCHAR2(20) NOT NULL,
-     VARCHAR2(9) NOT NULL UNIQUE,
+    SSN VARCHAR2(9) NOT NULL UNIQUE,
     Address VARCHAR2(100), 
     Phone VARCHAR2(15) NOT NULL,
     Nationality VARCHAR2(30),
     DOB DATE NOT NULL,
-    "Position" VARCHAR2(50) NOT NULL,
+    Position VARCHAR2(50) NOT NULL,
     Gender CHAR(1) CHECK (Gender IN ('M', 'F')) NOT NULL,
     Salary NUMBER(10, 2) CHECK (Salary > 0) NOT NULL,
     Email VARCHAR2(50) NOT NULL UNIQUE
@@ -101,3 +101,6 @@ CREATE TABLE  Client_Makes_Transactions(
     Transaction_NO VARCHAR2(12) REFERENCES Transaction (Transaction_NO) NOT NULL,
     PRIMARY KEY (Client_SSN, Transaction_NO)
 );
+
+ALTER SESSION SET CURRENT_SCHEMA = bank;
+SELECT table_name FROM all_tables WHERE owner = 'BANK';

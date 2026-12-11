@@ -1,0 +1,164 @@
+-- ========== Client ==========
+INSERT INTO Client VALUES ('290010101','Ahmed','Mohamed','Hassan','+201001234501','Egyptian',DATE '1995-03-12','M','ahmed.hassan@example.com','Cairo','Tahrir St');
+INSERT INTO Client VALUES ('290010102','Sara','Ali','Ibrahim','+201001234502','Egyptian',DATE '1998-07-25','F','sara.ibrahim@example.com','Giza','Haram St');
+INSERT INTO Client VALUES ('290010103','Omar','Khaled','Mahmoud','+201001234503','Egyptian',DATE '1992-11-02','M','omar.mahmoud@example.com','Alexandria','Corniche Rd');
+INSERT INTO Client VALUES ('290010104','Mona','Hassan','Salem','+201001234504','Egyptian',DATE '1990-01-18','F','mona.salem@example.com','Mansoura','El Gomhoria St');
+INSERT INTO Client VALUES ('290010105','Youssef','Adel','Nabil','+201001234505','Egyptian',DATE '2000-05-30','M','youssef.nabil@example.com','Tanta','El Geish St');
+INSERT INTO Client VALUES ('290010106','Nour','Samir','Fathy','+201001234506','Egyptian',DATE '1997-09-09','F','nour.fathy@example.com','Cairo','Nasr City Rd');
+INSERT INTO Client VALUES ('290010107','Karim','Tarek','Zaki','+201001234507','Egyptian',DATE '1988-12-21','M','karim.zaki@example.com','Giza','Dokki St');
+INSERT INTO Client VALUES ('290010108','Hana','Mostafa','Gamal','+201001234508','Jordanian',DATE '1993-04-14','F','hana.gamal@example.com','Alexandria','Smouha St');
+INSERT INTO Client VALUES ('290010109','Mahmoud','Ashraf','Saad','+201001234509','Egyptian',DATE '1985-08-03','M','mahmoud.saad@example.com','Aswan','Corniche St');
+INSERT INTO Client VALUES ('290010110','Laila','Wael','Fouad','+201001234510','Egyptian',DATE '1996-02-27','F','laila.fouad@example.com','Luxor','Karnak St');
+
+-- ========== Branch ==========
+INSERT INTO Branch VALUES ('01','12 Tahrir Square, Cairo',NULL);
+INSERT INTO Branch VALUES ('02','45 Corniche Road, Alexandria',NULL);
+INSERT INTO Branch VALUES ('03','8 El Gomhoria St, Mansoura',NULL);
+
+-- ========== Employee ==========
+INSERT INTO Employee VALUES ('1001','01','Hossam','Ibrahim','Farouk','280010001','Cairo','+201112345001','Egyptian',DATE '1980-02-10','Branch Manager','M',25000,'hossam.farouk@bank.com');
+INSERT INTO Employee VALUES ('1002','01','Dina','Samy','Lotfy','280010002','Giza','+201112345002','Egyptian',DATE '1992-06-15','Teller','F',9000,'dina.lotfy@bank.com');
+INSERT INTO Employee VALUES ('1003','01','Amr','Fathy','Rashad','280010003','Cairo','+201112345003','Egyptian',DATE '1989-09-23','Loan Officer','M',12000,'amr.rashad@bank.com');
+INSERT INTO Employee VALUES ('1004','02','Rania','Hany','Mounir','280010004','Alexandria','+201112345004','Egyptian',DATE '1983-04-05','Branch Manager','F',24000,'rania.mounir@bank.com');
+INSERT INTO Employee VALUES ('1005','02','Tamer','Nader','Sobhy','280010005','Alexandria','+201112345005','Egyptian',DATE '1994-12-01','Teller','M',8500,'tamer.sobhy@bank.com');
+INSERT INTO Employee VALUES ('1006','02','Yara','Essam','Kamal','280010006','Alexandria','+201112345006','Egyptian',DATE '1996-08-19','Customer Service','F',8000,'yara.kamal@bank.com');
+INSERT INTO Employee VALUES ('1007','03','Walid','Gamal','Helmy','280010007','Mansoura','+201112345007','Egyptian',DATE '1981-11-11','Branch Manager','M',23000,'walid.helmy@bank.com');
+INSERT INTO Employee VALUES ('1008','03','Salma','Reda','Anwar','280010008','Mansoura','+201112345008','Egyptian',DATE '1995-03-30','Teller','F',8700,'salma.anwar@bank.com');
+
+-- ========== تعيين مديري الفروع ==========
+UPDATE Branch SET Mgr_Id = '1001' WHERE Branch_NO = '01';
+UPDATE Branch SET Mgr_Id = '1004' WHERE Branch_NO = '02';
+UPDATE Branch SET Mgr_Id = '1007' WHERE Branch_NO = '03';
+
+-- ========== Branch_Phone ==========
+INSERT INTO Branch_Phone VALUES ('01','+20225550101');
+INSERT INTO Branch_Phone VALUES ('01','+20225550102');
+INSERT INTO Branch_Phone VALUES ('02','+20335550201');
+INSERT INTO Branch_Phone VALUES ('03','+20505550301');
+
+-- ========== Account ==========
+INSERT INTO Account VALUES ('1000200030000001','290010101','Active',DATE '2024-01-15','Savings',15000.50,'EGP','EG00000001000200030000001');
+INSERT INTO Account VALUES ('1000200030000002','290010101','Active',DATE '2024-02-10','Current',8200.00,'EGP','EG00000001000200030000002');
+INSERT INTO Account VALUES ('1000200030000003','290010102','Active',DATE '2023-11-05','Savings',32000.75,'EGP','EG00000001000200030000003');
+INSERT INTO Account VALUES ('1000200030000004','290010103','Active',DATE '2022-06-20','Current',4500.00,'EGP','EG00000001000200030000004');
+INSERT INTO Account VALUES ('1000200030000005','290010103','Active',DATE '2022-09-01','Business',120000.00,'EGP','EG00000001000200030000005');
+INSERT INTO Account VALUES ('1000200030000006','290010104','Active',DATE '2021-03-18','Savings',56000.00,'EGP','EG00000001000200030000006');
+INSERT INTO Account VALUES ('1000200030000007','290010105','Inactive',DATE '2023-08-12','Current',0,'EGP','EG00000001000200030000007');
+INSERT INTO Account VALUES ('1000200030000008','290010106','Active',DATE '2024-05-30','Savings',2500.25,'USD','EG00000001000200030000008');
+INSERT INTO Account VALUES ('1000200030000009','290010107','Active',DATE '2020-10-10','Business',250000.00,'EGP','EG00000001000200030000009');
+INSERT INTO Account VALUES ('1000200030000010','290010108','Active',DATE '2024-07-07','Current',18000.00,'EGP','EG00000001000200030000010');
+INSERT INTO Account VALUES ('1000200030000011','290010109','Active',DATE '2019-12-25','Savings',78000.00,'EGP','EG00000001000200030000011');
+INSERT INTO Account VALUES ('1000200030000012','290010110','Inactive',DATE '2022-04-04','Savings',100.00,'EGP','EG00000001000200030000012');
+
+-- ========== Card ==========
+INSERT INTO Card VALUES ('4111000000000001','290010101','Debit',1234,123,DATE '2028-01-31');
+INSERT INTO Card VALUES ('4111000000000002','290010101','Credit',4321,456,DATE '2029-06-30');
+INSERT INTO Card VALUES ('4111000000000003','290010102','Debit',1111,789,DATE '2027-11-30');
+INSERT INTO Card VALUES ('4111000000000004','290010103','Debit',2580,321,DATE '2028-09-30');
+INSERT INTO Card VALUES ('4111000000000005','290010104','Credit',9876,654,DATE '2027-03-31');
+INSERT INTO Card VALUES ('4111000000000006','290010105','Prepaid',1357,987,DATE '2026-12-31');
+INSERT INTO Card VALUES ('4111000000000007','290010106','Debit',2468,147,DATE '2029-05-31');
+INSERT INTO Card VALUES ('4111000000000008','290010107','Credit',3579,258,DATE '2028-10-31');
+INSERT INTO Card VALUES ('4111000000000009','290010108','Debit',1590,369,DATE '2029-07-31');
+INSERT INTO Card VALUES ('4111000000000010','290010109','Debit',7531,159,DATE '2027-12-31');
+
+-- ========== Loan ==========
+INSERT INTO Loan VALUES (1,'290010101',DATE '2025-01-01',24,DATE '2027-01-01',50000.00,'Active','Personal Loan');
+INSERT INTO Loan VALUES (2,'290010103',DATE '2023-01-15',60,DATE '2028-01-15',350000.00,'Active','Home Loan');
+INSERT INTO Loan VALUES (3,'290010104',DATE '2022-05-10',36,DATE '2025-05-10',120000.00,'Completed','Car Loan');
+INSERT INTO Loan VALUES (4,'290010107',DATE '2021-09-01',48,DATE '2025-09-01',500000.00,'Completed','Business Loan');
+INSERT INTO Loan VALUES (5,'290010108',DATE '2024-08-20',12,DATE '2025-08-20',20000.00,'Completed','Personal Loan');
+INSERT INTO Loan VALUES (6,'290010109',DATE '2024-02-01',60,DATE '2029-02-01',400000.00,'Active','Home Loan');
+INSERT INTO Loan VALUES (7,'290010102',DATE '2025-01-10',36,DATE '2028-01-10',150000.00,'Active','Car Loan');
+INSERT INTO Loan VALUES (8,'290010106',DATE '2025-06-01',24,DATE '2027-06-01',60000.00,'Active','Personal Loan');
+
+-- ========== Transaction (Deposit: Sender NULL / Withdraw: Receiver NULL) ==========
+INSERT INTO Transaction VALUES ('TXN000000001','Deposit', DATE '2025-01-05',5000.00,'EGP',NULL,'1000200030000001');
+INSERT INTO Transaction VALUES ('TXN000000002','Withdraw',DATE '2025-01-10',1000.00,'EGP','1000200030000001',NULL);
+INSERT INTO Transaction VALUES ('TXN000000003','Transfer',DATE '2025-02-01',2500.00,'EGP','1000200030000001','1000200030000003');
+INSERT INTO Transaction VALUES ('TXN000000004','Deposit', DATE '2025-02-15',12000.00,'EGP',NULL,'1000200030000005');
+INSERT INTO Transaction VALUES ('TXN000000005','Withdraw',DATE '2025-03-03',700.00,'EGP','1000200030000004',NULL);
+INSERT INTO Transaction VALUES ('TXN000000006','Transfer',DATE '2025-03-20',3000.00,'EGP','1000200030000006','1000200030000004');
+INSERT INTO Transaction VALUES ('TXN000000007','Deposit', DATE '2025-04-02',200.00,'USD',NULL,'1000200030000008');
+INSERT INTO Transaction VALUES ('TXN000000008','Transfer',DATE '2025-04-18',15000.00,'EGP','1000200030000009','1000200030000005');
+INSERT INTO Transaction VALUES ('TXN000000009','Withdraw',DATE '2025-05-09',2000.00,'EGP','1000200030000010',NULL);
+INSERT INTO Transaction VALUES ('TXN000000010','Deposit', DATE '2025-05-25',8000.00,'EGP',NULL,'1000200030000011');
+INSERT INTO Transaction VALUES ('TXN000000011','Transfer',DATE '2025-06-14',1200.00,'EGP','1000200030000002','1000200030000010');
+INSERT INTO Transaction VALUES ('TXN000000012','Withdraw',DATE '2025-07-01',500.00,'EGP','1000200030000003',NULL);
+INSERT INTO Transaction VALUES ('TXN000000013','Deposit', DATE '2025-07-22',10000.00,'EGP',NULL,'1000200030000006');
+INSERT INTO Transaction VALUES ('TXN000000014','Transfer',DATE '2025-08-08',4500.00,'EGP','1000200030000011','1000200030000009');
+INSERT INTO Transaction VALUES ('TXN000000015','Withdraw',DATE '2025-09-12',150.00,'USD','1000200030000008',NULL);
+INSERT INTO Transaction VALUES ('TXN000000016','Deposit', DATE '2025-10-01',3000.00,'EGP',NULL,'1000200030000002');
+INSERT INTO Transaction VALUES ('TXN000000017','Transfer',DATE '2025-10-19',800.00,'EGP','1000200030000003','1000200030000001');
+INSERT INTO Transaction VALUES ('TXN000000018','Withdraw',DATE '2025-11-11',3500.00,'EGP','1000200030000005',NULL);
+INSERT INTO Transaction VALUES ('TXN000000019','Deposit', DATE '2025-11-28',6000.00,'EGP',NULL,'1000200030000009');
+INSERT INTO Transaction VALUES ('TXN000000020','Transfer',DATE '2025-12-05',2200.00,'EGP','1000200030000010','1000200030000002');
+
+-- ========== Branch_Offers_Loans ==========
+INSERT INTO Branch_Offers_Loans VALUES ('01',1);
+INSERT INTO Branch_Offers_Loans VALUES ('02',2);
+INSERT INTO Branch_Offers_Loans VALUES ('03',3);
+INSERT INTO Branch_Offers_Loans VALUES ('01',4);
+INSERT INTO Branch_Offers_Loans VALUES ('02',5);
+INSERT INTO Branch_Offers_Loans VALUES ('03',6);
+INSERT INTO Branch_Offers_Loans VALUES ('01',7);
+INSERT INTO Branch_Offers_Loans VALUES ('01',8);
+
+-- ========== Branch_Offers_Transactions ==========
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000001');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000002');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000003');
+INSERT INTO Branch_Offers_Transactions VALUES ('02','TXN000000004');
+INSERT INTO Branch_Offers_Transactions VALUES ('02','TXN000000005');
+INSERT INTO Branch_Offers_Transactions VALUES ('03','TXN000000006');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000007');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000008');
+INSERT INTO Branch_Offers_Transactions VALUES ('02','TXN000000009');
+INSERT INTO Branch_Offers_Transactions VALUES ('03','TXN000000010');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000011');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000012');
+INSERT INTO Branch_Offers_Transactions VALUES ('03','TXN000000013');
+INSERT INTO Branch_Offers_Transactions VALUES ('03','TXN000000014');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000015');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000016');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000017');
+INSERT INTO Branch_Offers_Transactions VALUES ('02','TXN000000018');
+INSERT INTO Branch_Offers_Transactions VALUES ('01','TXN000000019');
+INSERT INTO Branch_Offers_Transactions VALUES ('02','TXN000000020');
+
+-- ========== Client_Makes_Transactions ==========
+INSERT INTO Client_Makes_Transactions VALUES ('290010101','TXN000000001');
+INSERT INTO Client_Makes_Transactions VALUES ('290010101','TXN000000002');
+INSERT INTO Client_Makes_Transactions VALUES ('290010101','TXN000000003');
+INSERT INTO Client_Makes_Transactions VALUES ('290010103','TXN000000004');
+INSERT INTO Client_Makes_Transactions VALUES ('290010103','TXN000000005');
+INSERT INTO Client_Makes_Transactions VALUES ('290010104','TXN000000006');
+INSERT INTO Client_Makes_Transactions VALUES ('290010106','TXN000000007');
+INSERT INTO Client_Makes_Transactions VALUES ('290010107','TXN000000008');
+INSERT INTO Client_Makes_Transactions VALUES ('290010108','TXN000000009');
+INSERT INTO Client_Makes_Transactions VALUES ('290010109','TXN000000010');
+INSERT INTO Client_Makes_Transactions VALUES ('290010101','TXN000000011');
+INSERT INTO Client_Makes_Transactions VALUES ('290010102','TXN000000012');
+INSERT INTO Client_Makes_Transactions VALUES ('290010104','TXN000000013');
+INSERT INTO Client_Makes_Transactions VALUES ('290010109','TXN000000014');
+INSERT INTO Client_Makes_Transactions VALUES ('290010106','TXN000000015');
+INSERT INTO Client_Makes_Transactions VALUES ('290010101','TXN000000016');
+INSERT INTO Client_Makes_Transactions VALUES ('290010102','TXN000000017');
+INSERT INTO Client_Makes_Transactions VALUES ('290010103','TXN000000018');
+INSERT INTO Client_Makes_Transactions VALUES ('290010107','TXN000000019');
+INSERT INTO Client_Makes_Transactions VALUES ('290010108','TXN000000020');
+
+COMMIT;
+
+ALTER SESSION SET CURRENT_SCHEMA = bank;
+SELECT table_name FROM all_tables WHERE owner = 'BANK';
+
+SELECT 'Client' t, COUNT(*) c FROM Client
+UNION ALL SELECT 'Branch', COUNT(*) FROM Branch
+UNION ALL SELECT 'Employee', COUNT(*) FROM Employee
+UNION ALL SELECT 'Account', COUNT(*) FROM Account
+UNION ALL SELECT 'Card', COUNT(*) FROM Card
+UNION ALL SELECT 'Loan', COUNT(*) FROM Loan
+UNION ALL SELECT 'Transaction', COUNT(*) FROM Transaction;
+
+SELECT Branch_NO, Mgr_Id FROM Branch;
