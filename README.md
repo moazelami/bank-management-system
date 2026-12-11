@@ -213,7 +213,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 
 ## Docker Installation
 
-Docker Compose runs Oracle Database Free, initializes the `bank` schema from the existing SQL scripts, and starts the stack after Oracle is healthy.
+Docker Compose runs the Oracle database and the application stack.
 
 ### Prerequisites
 
@@ -268,7 +268,7 @@ Use `-d` to run it in the background:
 docker compose up --build -d
 ```
 
-The first startup takes longer because Docker pulls the Oracle image and Oracle creates and initializes the database. The application service waits for the Oracle health check, which also waits for the initialization scripts to finish.
+The first startup takes longer because the Oracle image must be pulled and the database created.
 
 Open:
 
@@ -277,21 +277,6 @@ http://localhost:3000
 ```
 
 If you changed `APP_PORT`, use that port instead.
-
-### Database initialization
-
-The Oracle container uses a named volume for `/opt/oracle/oradata`. The initialization script `docker/init/01-init-bank.sh` runs **only when the volume is first created**, in this order:
-
-1. `schema.sql`
-2. `data.sql`
-3. `functions.sql`
-4. `views.sql`
-5. `procedures.sql`
-6. `triggers.sql`
-
-Views are loaded before procedures because the final demonstration `SELECT` in `procedures.sql` reads `v_client_transactions`.
-
-The wrapper connects to `FREEPDB1` as the application user, so the existing `ALTER SESSION SET CURRENT_SCHEMA = bank` statements remain valid. It stops the container if a SQL statement fails. The last statements in `procedures.sql` intentionally demonstrate an error (`ORA-20004: Insufficient balance`); the wrapper reports that expected demo error but fails on any other SQL error. After loading the scripts, the wrapper verifies the seven tables, three views, three procedures, three functions, seven triggers, valid object statuses, and the presence of the sample data. If verification fails, startup stops instead of continuing against a partial schema.
 
 ### Oracle connection information
 
@@ -343,7 +328,7 @@ docker compose logs -f app
 
 ### Reset the database (destructive)
 
-> **Warning:** the following commands delete the Oracle volume permanently, including all data and the initialized schema. The initialization scripts will run again on the next startup.
+> **Warning:** the following commands delete the Oracle volume permanently, including all data.
 
 ```bash
 docker compose down -v
@@ -357,8 +342,6 @@ docker compose down
 docker volume rm bank-management-system_oracle-data
 docker compose up --build
 ```
-
-A failed initialization leaves a partial volume behind. Initialization scripts do not rerun on an existing volume, so reset the volume before retrying.
 
 ## Authors
 
