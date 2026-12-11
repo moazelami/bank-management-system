@@ -1,31 +1,36 @@
-
-# Bank Database Design 
+# Bank Database Design
 
 ## Project Description
-This project presents the design of a relational database for a bank system. It includes Entity-Relationship Diagram, Relational Mapping, and Normalization. The goal of this project is to solve the limitations of the traditional file-based systems, such as data redundancy, inconsistency, slow data retrieval, and limited security.  
 
-The database consists of **seven tables**: `BRANCH`, `BRANCH_PHONE`, `EMPLOYEE`, `CLIENT`, `ACCOUNT`, `CARD`, and `TRANSACTIONS`. `BRANCH_PHONE` handles the multivalued branch phone attribute, and the current design has no many-to-many relationship tables.
+This project presents the design of a relational database for a bank system. It includes the Entity-Relationship Diagram, Relational Mapping, and Normalization. The goal is to solve the limitations of traditional file-based systems, such as data redundancy, inconsistency, slow data retrieval, and limited security.
+
+The database consists of **seven tables**: `BRANCH`, `BRANCH_PHONE`, `EMPLOYEE`, `CLIENT`, `ACCOUNT`, `CARD`, and `TRANSACTIONS`. `BRANCH_PHONE` handles the multivalued branch phone attribute, and the design has no many-to-many relationship tables.
 
 The design is implemented in SQL under the [database](database) folder, with sample data, views, stored procedures, functions, and triggers.
 
 ## Project Objectives
+
 1. Design a clear ER diagram for a bank system
 2. Convert the ER diagram to relational tables (mapping)
 3. Apply normalization up to 3NF
-4. Reduce redundancy and improve data consistency 
+4. Reduce redundancy and improve data consistency
 5. Implement the database using SQL
 6. Populate the database with sample data that respects all relationships
 7. Create views, stored procedures, functions, and triggers for common banking operations
 
 ## Tools used
+
 1. **Miro**
 2. **SQL Developer**
 3. **Oracle Database**
+4. **Docker and Docker Compose**
 
 ## ER Diagram
-The ER diagram illustrates the structure of a banking database system and how its main entities are related.  
+
+The ER diagram illustrates the structure of a banking database system and how its main entities are related.
 
 The diagram includes:
+
 - Seven entities representing the main components
 - Eight relationships:
   - Seven one-to-many relationships
@@ -116,6 +121,7 @@ erDiagram
 ```
 
 ## Mapping
+
 The relational mapping converts the ER diagram into the following tables:
 
 | Relation | Primary Key | Foreign Keys |
@@ -137,6 +143,7 @@ Key mapping decisions:
 - `TRANSACTIONS.from_account` is `NULL` for deposits, and `to_account` is `NULL` for withdrawals. A check constraint enforces the correct shape for each transaction type.
 
 ## Normalization
+
 The design follows normalization rules up to **3NF**:
 
 - **1NF** — every attribute is atomic, and repeating groups are removed. The multivalued branch phone attribute is stored in its own relation, `BRANCH_PHONE`.
@@ -148,6 +155,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 **🔴 Note: The data used in the normalization tables are not real and is used for illustration purposes.**
 
 ### BRANCH
+
 | branch_no | branch_address | manager_e_id |
 | --- | --- | --- |
 | 10 | 10 Wall Street, NY | 1001 |
@@ -155,6 +163,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 14 | 200 5th Avenue, NY | 1003 |
 
 ### BRANCH_PHONE
+
 | branch_no | phone |
 | --- | --- |
 | 10 | 12125550110 |
@@ -163,6 +172,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 14 | 16465550188 |
 
 ### EMPLOYEE
+
 | e_id | ssn | fname | mname | lname | address | phone | email | dob | gender | nationality | position | salary | branch_no |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1001 | 12345678901234 | John | Michael | Smith | 12 Madison Avenue, New York | 12125550101 | johnsmith@example.com | 1990-04-25 | M | American | Branch Manager | 9000.00 | 10 |
@@ -170,6 +180,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 1003 | 11123456789012 | David | Allen | Brown | 78 Lexington Avenue, New York | 12125550145 | davidbrown@example.com | 1988-07-18 | M | American | Financial Analyst | 11000.00 | 14 |
 
 ### CLIENT
+
 | ssn | fname | mname | lname | city | street | phone | email | dob | gender | nationality |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 98765432101234 | Sarah | Jane | Williams | NY | 33 7th Avenue | 12125550188 | sarahjane@example.com | 1999-01-01 | F | American |
@@ -177,6 +188,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 99987654321098 | Olivia | Grace | Miller | NY | 90 Wall Street | 12125550159 | oliviamiller@example.com | 1980-04-30 | F | British |
 
 ### ACCOUNT
+
 | account_no | iban | balance | currency | account_type | account_status | created_date | client_ssn | branch_no |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1000000001 | EG380019000500000000263180002 | 5000.00 | EGP | Savings | Active | 2020-03-29 | 99876543210987 | 10 |
@@ -184,6 +196,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 1000000003 | EG380019000500000000263180004 | 1500.00 | EGP | Fixed_Deposit | Frozen | 2018-06-11 | 99987654321098 | 14 |
 
 ### CARD
+
 | card_id | card_token | card_last4 | card_type | exp_date | account_no |
 | --- | --- | --- | --- | --- | --- |
 | 1 | tok_4f8a2c1e9b7d | 8300 | Debit | 2027-09-30 | 1000000001 |
@@ -191,6 +204,7 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 3 | tok_77b5e0d4c318 | 4202 | Prepaid | 2028-03-31 | 1000000002 |
 
 ### TRANSACTIONS
+
 | transaction_no | transaction_type | transaction_date | transaction_amount | from_account | to_account |
 | --- | --- | --- | --- | --- | --- |
 | 9000000001 | Withdraw | 2025-01-01 10:15:00+02:00 | 1000.00 | 1000000001 | NULL |
@@ -198,7 +212,8 @@ The tables below show the resulting normalized relations with illustrative sampl
 | 9000000003 | Transfer | 2025-01-02 09:05:00+02:00 | 2350.00 | 1000000002 | 1000000003 |
 
 ## SQL Implementation
-The database was implemented using **Oracle SQL**. The SQL scripts are available in the [database](database) folder, and should be run in order: [schema.sql](database/schema.sql), [data.sql](database/data.sql), [views.sql](database/views.sql), [procedures.sql](database/procedures.sql), [functions.sql](database/functions.sql), then [triggers.sql](database/triggers.sql). The scripts are run as the `bank` user, or the current schema is set with `ALTER SESSION SET CURRENT_SCHEMA = bank;`.
+
+The database was implemented using **Oracle SQL**. The SQL scripts are available in the [database](database) folder, and should be run in order: [schema.sql](database/schema.sql), [data.sql](database/data.sql), [functions.sql](database/functions.sql), [views.sql](database/views.sql), [procedures.sql](database/procedures.sql), then [triggers.sql](database/triggers.sql). Views are created before procedures because the demonstration `SELECT` at the end of `procedures.sql` reads `v_client_transactions`. The scripts are run as the `bank` user, or the current schema is set with `ALTER SESSION SET CURRENT_SCHEMA = bank;`.
 
 - **Schema** — [schema.sql](database/schema.sql) includes:
   - Creation of the seven tables:
@@ -250,97 +265,23 @@ The database was implemented using **Oracle SQL**. The SQL scripts are available
   - `CARD` — `trg_card_validity`: expiry must be in the future, and cards cannot be issued for closed accounts
   - `TRANSACTIONS` — `trg_transaction_accounts`: accounts must be active, and transfers must use the same currency
 
-## Web Application
+## Docker Installation
 
-A simple web front end for the database is included in the repository root. It uses **Node.js**, **Express**, **EJS**, **Bootstrap 5**, and vanilla JavaScript, and connects to Oracle with the official `oracledb` package. No other frameworks or build tools are required.
-
-### Features
-
-- Dashboard with live counts and recent transactions
-- Create, read, update, and delete for:
-  - Branches and branch phone numbers
-  - Employees
-  - Clients
-  - Accounts
-  - Cards
-- Dynamic dropdowns (LOVs) for every foreign key
-- Previous/Next buttons to move between real records
-- Deposit, withdraw, and transfer forms that call the existing `sp_deposit`, `sp_withdraw`, and `sp_transfer` procedures
-- Transaction filters and focus navigation
-- Two reports with filters and browser printing:
-  - Customer Accounts Report
-  - Transactions Report
-- Flash-style success and error messages, server-side validation, and safe error mapping
-
-### Important behaviour
-
-- Transactions are an **append-only ledger**. They are created through the database procedures and are intentionally not editable or deletable from the web interface, because changing them directly would desynchronize account balances.
-- Cards store only an opaque `card_token` and `card_last4`. The token is never displayed, and full card numbers, PINs, and CVCs are never stored or shown.
-- Deletions always go through the database, so foreign-key and check constraints still apply.
-
-### Project structure
-
-```text
-bank-management-system/
-├── public/
-│   ├── css/style.css
-│   └── js/main.js
-├── views/
-│   ├── partials/
-│   │   ├── header.ejs
-│   │   └── footer.ejs
-│   ├── dashboard.ejs
-│   ├── branches.ejs
-│   ├── employees.ejs
-│   ├── clients.ejs
-│   ├── accounts.ejs
-│   ├── cards.ejs
-│   ├── transactions.ejs
-│   ├── reports.ejs
-│   └── error.ejs
-├── database/            (existing SQL scripts)
-├── db.js                (Oracle connection pool and query helper)
-├── app.js               (Express routes)
-├── .env.example
-├── package.json
-└── README.md
-```
+Docker Compose runs Oracle Database Free, initializes the `bank` schema from the existing SQL scripts, and starts the stack after Oracle is healthy.
 
 ### Prerequisites
 
-1. **Node.js 18 or newer** (tested with Node.js 22).
-2. A running **Oracle Database** with the `bank` schema installed.
-3. Network access to Oracle from the machine running the app.
+- Docker Engine or Docker Desktop with Docker Compose v2 or newer.
+- At least **4 GB of memory** available to Docker. Oracle Database Free needs at least 2 GB; 4 GB is recommended.
+- About **10 GB of free disk space** for the Oracle image and database volume.
+- Port `3000` available on the host, or a different `APP_PORT` in `.env`.
+- The Oracle port is **not published to the host by default**, so there is no conflict with another local Oracle instance.
 
-### 1. Set up the database
+The Compose stack was tested on Linux `x86_64`. The `gvenzl/oracle-free` image also publishes an `arm64` variant, but only `amd64` was verified.
 
-If the schema is not installed yet, run the SQL scripts in order as the `bank` user:
+### 1. Configure environment variables
 
-```text
-database/schema.sql
-database/data.sql
-database/views.sql
-database/procedures.sql
-database/functions.sql
-database/triggers.sql
-```
-
-For example, using SQL*Plus:
-
-```bash
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/schema.sql
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/data.sql
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/views.sql
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/procedures.sql
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/functions.sql
-sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/triggers.sql
-```
-
-The scripts end with `ALTER SESSION SET CURRENT_SCHEMA = bank;`, so they also work when the schema owner differs from the connecting user, as long as that user has the required privileges.
-
-### 2. Configure environment variables
-
-Copy the example file and edit the values:
+Copy the example file and change the passwords:
 
 ```bash
 cp .env.example .env
@@ -349,55 +290,144 @@ cp .env.example .env
 `.env`:
 
 ```dotenv
-PORT=3000
-NODE_ENV=development
+APP_PORT=3000
 
 DB_USER=bank
-DB_PASSWORD=your_password
-DB_CONNECT_STRING=localhost:1521/FREEPDB1
+DB_PASSWORD=change_me_bank
+
+ORACLE_PASSWORD=change_me_sys
+ORACLE_SERVICE_NAME=FREEPDB1
 ```
 
-- `DB_CONNECT_STRING` can use the Easy Connect format `host:port/service_name`.
-- Do not commit `.env`; it is already listed in `.gitignore`.
-
-### 3. Install dependencies and run
-
-```bash
-npm install
-npm start
-```
-
-Open <http://localhost:3000> in a browser.
-
-For development with automatic restart on file changes:
-
-```bash
-npm run dev
-```
-
-### Application routes
-
-| Page | Route |
+| Variable | Purpose |
 | --- | --- |
-| Dashboard | `/` |
-| Branches and phones | `/branches` |
-| Employees | `/employees` |
-| Clients | `/clients` |
-| Accounts | `/accounts` |
-| Cards | `/cards` |
-| Transactions | `/transactions` |
-| Reports | `/reports?report=customers` or `/reports?report=transactions` |
+| `APP_PORT` | Host port for the stack |
+| `DB_USER` | Oracle application schema user. Keep this as `bank` because the SQL scripts use the `bank` schema. |
+| `DB_PASSWORD` | Password for the `bank` application user |
+| `ORACLE_PASSWORD` | Password for the Oracle `SYS` and `SYSTEM` users |
+| `ORACLE_SERVICE_NAME` | Oracle service name, `FREEPDB1` for Oracle Database Free |
+| `ORACLE_HOST_PORT` | Only used if you uncomment the optional Oracle port mapping in `docker-compose.yml` |
 
-### Notes for testing and demonstration
+`docker-compose.yml` provides local-development defaults when a variable is missing, but you should set your own passwords in `.env`. Never commit `.env`.
 
-- Use the **Branches** page to add phone numbers for a branch after creating it.
-- A branch manager can only be selected after the branch exists and has employees.
-- Closed accounts must have a zero balance.
-- A transfer requires two different active accounts with the same currency.
-- The transaction report date filters compare whole calendar days, so a "To Date" includes all transactions on that day.
-- The Oracle connection pool is closed on `SIGINT` (Ctrl+C).
+### 2. Start the stack
+
+```bash
+docker compose up --build
+```
+
+Use `-d` to run it in the background:
+
+```bash
+docker compose up --build -d
+```
+
+The first startup takes longer because Docker pulls the Oracle image and Oracle creates and initializes the database. The application service waits for the Oracle health check, which also waits for the initialization scripts to finish.
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+If you changed `APP_PORT`, use that port instead.
+
+### Database initialization
+
+The Oracle container uses a named volume for `/opt/oracle/oradata`. The initialization script `docker/init/01-init-bank.sh` runs **only when the volume is first created**, in this order:
+
+1. `schema.sql`
+2. `data.sql`
+3. `functions.sql`
+4. `views.sql`
+5. `procedures.sql`
+6. `triggers.sql`
+
+Views are loaded before procedures because the final demonstration `SELECT` in `procedures.sql` reads `v_client_transactions`.
+
+The wrapper connects to `FREEPDB1` as the application user, so the existing `ALTER SESSION SET CURRENT_SCHEMA = bank` statements remain valid. It stops the container if a SQL statement fails. The last statements in `procedures.sql` intentionally demonstrate an error (`ORA-20004: Insufficient balance`); the wrapper reports that expected demo error but fails on any other SQL error. After loading the scripts, the wrapper verifies the seven tables, three views, three procedures, three functions, seven triggers, valid object statuses, and the presence of the sample data. If verification fails, startup stops instead of continuing against a partial schema.
+
+### Oracle connection information
+
+From inside the Compose network:
+
+```text
+Host: oracle
+Port: 1521
+Service name: FREEPDB1
+Application user: bank
+```
+
+From the host, the database is not exposed by default. To connect with SQL*Plus or SQL Developer, uncomment the optional `ports` block in `docker-compose.yml` and set `ORACLE_HOST_PORT` in `.env`:
+
+```yaml
+    ports:
+      - "${ORACLE_HOST_PORT:-1521}:1521"
+```
+
+Then connect to `localhost:1521/FREEPDB1` with the application user or with `SYS`/`SYSTEM` and `ORACLE_PASSWORD`. You can also use the container directly:
+
+```bash
+docker compose exec oracle sqlplus bank/change_me_bank@//localhost:1521/FREEPDB1
+```
+
+### Stop and restart
+
+Stop the stack while keeping the database:
+
+```bash
+docker compose down
+```
+
+Start it again:
+
+```bash
+docker compose up
+```
+
+`docker compose down` preserves the named Oracle volume and all database contents. Do **not** use `docker compose down -v` for a normal shutdown.
+
+View logs:
+
+```bash
+docker compose logs -f
+docker compose logs -f oracle
+docker compose logs -f app
+```
+
+### Reset the database (destructive)
+
+> **Warning:** the following commands delete the Oracle volume permanently, including all data and the initialized schema. The initialization scripts will run again on the next startup.
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+The project uses the Compose project name `bank-management-system`, so the volume is normally `bank-management-system_oracle-data`. To remove only the volume:
+
+```bash
+docker compose down
+docker volume rm bank-management-system_oracle-data
+docker compose up --build
+```
+
+A failed initialization leaves a partial volume behind. Initialization scripts do not rerun on an existing volume, so reset the volume before retrying.
+
+### Troubleshooting
+
+- **Oracle takes a long time to start.** The first initialization can take several minutes. Wait for `docker compose ps` to show the Oracle service as `healthy`; the application will not start before that.
+- **`ORA-12514` or connection refused.** Oracle is still starting or the service name is wrong. Check `docker compose logs oracle` and wait for `DATABASE IS READY TO USE!`.
+- **`ORA-01017: invalid username/password`.** `DB_USER`/`DB_PASSWORD` must match between the Oracle and application services. If the volume already exists, changing passwords in `.env` does not change the database user; reset the volume.
+- **`ORA-01045` or missing privileges.** The image grants the application user `DB_DEVELOPER_ROLE`. If initialization reported a privilege error, check the Oracle logs and reset the volume.
+- **Port 3000 is already in use.** Set `APP_PORT=3001` in `.env` and restart.
+- **Port 1521 is already in use.** Keep the Oracle port mapping commented out, or set `ORACLE_HOST_PORT` to a free port.
+- **Not enough memory.** Oracle may fail or restart when Docker has less than 2 GB. Increase Docker Desktop's memory limit.
+- **Initialization failed.** Read `docker compose logs oracle`, fix the cause, then run `docker compose down -v` and start again. Do not expect the init scripts to rerun without removing the volume.
+- **The application cannot connect to `localhost:1521`.** Inside Compose, the database hostname must be `oracle`. The Compose file sets `DB_CONNECT_STRING` automatically; do not reuse a host-machine `.env` value inside the container.
 
 ## Authors
+
 - Moaz Elimy
 - Yousuf Mahmoud
 - Yousuf Sameh

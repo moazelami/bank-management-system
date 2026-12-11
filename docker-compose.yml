@@ -1,0 +1,55 @@
+name: bank-management-system
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: bank-oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-BankSys_Local_ChangeMe}
+      APP_USER: ${DB_USER:-bank}
+      APP_USER_PASSWORD: ${DB_PASSWORD:-BankApp_Local_ChangeMe}
+      ORACLE_CHARACTERSET: AL32UTF8
+      ORACLE_SERVICE_NAME: ${ORACLE_SERVICE_NAME:-FREEPDB1}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./docker/init:/container-entrypoint-initdb.d:ro
+      - ./docker/oracle-healthcheck.sh:/opt/bank/healthcheck.sh:ro
+      - ./database:/opt/bank/sql:ro
+    healthcheck:
+      test: ["CMD", "bash", "/opt/bank/healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+      start_interval: 5s
+    restart: unless-stopped
+    # Optional host access to Oracle:
+    # ports:
+    #   - "${ORACLE_HOST_PORT:-1521}:1521"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bank-app
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_USER: ${DB_USER:-bank}
+      DB_PASSWORD: ${DB_PASSWORD:-BankApp_Local_ChangeMe}
+      DB_CONNECT_STRING: oracle:1521/${ORACLE_SERVICE_NAME:-FREEPDB1}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  oracle-data:

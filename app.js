@@ -1227,9 +1227,39 @@ app.use((error, req, res, next) => {
   });
 });
 
+const DB_CONNECT_ATTEMPTS = Number(process.env.DB_CONNECT_ATTEMPTS) || 30;
+const DB_CONNECT_DELAY_MS = Number(process.env.DB_CONNECT_DELAY_MS) || 3000;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForDatabase() {
+  for (let attempt = 1; attempt <= DB_CONNECT_ATTEMPTS; attempt += 1) {
+    try {
+      await db.initPool();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute('SELECT 1 FROM dual');
+      } finally {
+        await connection.close();
+      }
+      return;
+    } catch (error) {
+      if (attempt === DB_CONNECT_ATTEMPTS) {
+        throw error;
+      }
+      console.error(
+        `Database not ready (attempt ${attempt}/${DB_CONNECT_ATTEMPTS}): ${error.message}`
+      );
+      await sleep(DB_CONNECT_DELAY_MS);
+    }
+  }
+}
+
 async function start() {
   try {
-    await db.initPool();
+    await waitForDatabase();
     app.listen(PORT, () => {
       console.log(`Bank Management System running at http://localhost:${PORT}`);
     });
@@ -1240,10 +1270,17 @@ async function start() {
   }
 }
 
-process.on('SIGINT', async () => {
-  await db.closePool();
-  process.exit(0);
-});
+async function shutdown(signal) {
+  console.log(`${signal} received, closing the database pool.`);
+  try {
+    await db.closePool();
+  } finally {
+    process.exit(0);
+  }
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 if (require.main === module) {
   start();
