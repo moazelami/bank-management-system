@@ -83,7 +83,7 @@ INSERT INTO Account (Account_No, IBAN, Balance, Currency, Account_Type, Account_
 INSERT INTO Account (Account_No, IBAN, Balance, Currency, Account_Type, Account_Status, Created_Date, Client_SSN, Branch_No) VALUES
 (1000000011,'EG380019000500000000263180011',78000.00,'EGP','Savings','Active',DATE '2019-12-25','29001010100009',3);
 INSERT INTO Account (Account_No, IBAN, Balance, Currency, Account_Type, Account_Status, Created_Date, Client_SSN, Branch_No) VALUES
-(1000000012,'EG380019000500000000263180012',100.00,'EGP','Savings','Closed',DATE '2022-04-04','29001010100010',3);
+(1000000012,'EG380019000500000000263180012',0.00,'EGP','Savings','Closed',DATE '2022-04-04','29001010100010',3);
 
 -- ========== Card ==========
 INSERT INTO Card (Card_Id, Card_Token, Card_Last4, Card_Type, Exp_Date, Account_No) VALUES

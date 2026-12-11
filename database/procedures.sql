@@ -1,20 +1,6 @@
 ALTER SESSION SET CURRENT_SCHEMA = bank;
 
 
-CREATE OR REPLACE PROCEDURE sp_log_transaction (
-    p_type     IN VARCHAR2,
-    p_amount   IN NUMBER,
-    p_sender   IN NUMBER,
-    p_receiver IN NUMBER
-) AS
-    v_txn_no Transactions.Transaction_No%TYPE;
-BEGIN
-    INSERT INTO Transactions (Transaction_Type, Transaction_Amount, From_Account, To_Account)
-    VALUES (p_type, p_amount, p_sender, p_receiver)
-    RETURNING Transaction_No INTO v_txn_no;
-END;
-/
-
 CREATE OR REPLACE PROCEDURE sp_deposit (
     p_account_no IN NUMBER,
     p_amount     IN NUMBER
@@ -33,7 +19,10 @@ BEGIN
     END IF;
 
     UPDATE Account SET Balance = Balance + p_amount WHERE Account_No = p_account_no;
-    sp_log_transaction('Deposit', p_amount, NULL, p_account_no);
+
+    INSERT INTO Transactions (Transaction_Type, Transaction_Amount, From_Account, To_Account)
+    VALUES ('Deposit', p_amount, NULL, p_account_no);
+
     COMMIT;
 EXCEPTION
     WHEN NO_DATA_FOUND THEN
@@ -63,7 +52,10 @@ BEGIN
     END IF;
 
     UPDATE Account SET Balance = Balance - p_amount WHERE Account_No = p_account_no;
-    sp_log_transaction('Withdraw', p_amount, p_account_no, NULL);
+
+    INSERT INTO Transactions (Transaction_Type, Transaction_Amount, From_Account, To_Account)
+    VALUES ('Withdraw', p_amount, p_account_no, NULL);
+
     COMMIT;
 EXCEPTION
     WHEN NO_DATA_FOUND THEN
@@ -108,7 +100,10 @@ BEGIN
 
     UPDATE Account SET Balance = Balance - p_amount WHERE Account_No = p_from;
     UPDATE Account SET Balance = Balance + p_amount WHERE Account_No = p_to;
-    sp_log_transaction('Transfer', p_amount, p_from, p_to);
+
+    INSERT INTO Transactions (Transaction_Type, Transaction_Amount, From_Account, To_Account)
+    VALUES ('Transfer', p_amount, p_from, p_to);
+
     COMMIT;
 EXCEPTION
     WHEN NO_DATA_FOUND THEN
