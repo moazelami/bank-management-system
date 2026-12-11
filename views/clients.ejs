@@ -1,0 +1,164 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading">
+  <div>
+    <h1>Clients</h1>
+    <div class="text-muted small">Manage bank clients</div>
+  </div>
+  <a href="/clients" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> New Client
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="card-header">Client List</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>SSN</th>
+              <th>Name</th>
+              <th>City</th>
+              <th>Phone</th>
+              <th class="text-center">Accounts</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!clients.length) { %>
+              <tr><td colspan="6" class="empty-state">No clients found.</td></tr>
+            <% } %>
+            <% clients.forEach((client) => { %>
+              <tr>
+                <td><strong><%= client.ssn %></strong></td>
+                <td>
+                  <%= client.fname %> <%= client.mname ? client.mname + ' ' : '' %><%= client.lname %>
+                  <div class="text-muted small"><%= client.email || 'No email' %></div>
+                </td>
+                <td><%= client.city %></td>
+                <td><%= client.phone %></td>
+                <td class="text-center"><%= client.account_count %></td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" href="/clients?edit=<%= client.ssn %>">Edit</a>
+                  <form method="post" action="/clients/delete" class="d-inline" data-confirm="Delete this client? Accounts will block deletion.">
+                    <input type="hidden" name="ssn" value="<%= client.ssn %>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><%= isEdit ? 'Edit Client' : 'New Client' %></span>
+        <% if (isEdit) { %>
+          <div class="record-nav no-print">
+            <a class="btn btn-sm btn-outline-secondary <%= prev ? '' : 'disabled' %>"
+               href="<%= prev ? '/clients?edit=' + encodeURIComponent(prev) : '#' %>" title="Previous client">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary <%= next ? '' : 'disabled' %>"
+               href="<%= next ? '/clients?edit=' + encodeURIComponent(next) : '#' %>" title="Next client">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <% if (formError) { %>
+          <div class="alert alert-danger py-2"><%= formError %></div>
+        <% } %>
+
+        <form method="post" action="/clients/save">
+          <% if (isEdit) { %>
+            <input type="hidden" name="original_ssn" value="<%= record.original_ssn || record.ssn %>">
+          <% } %>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="fname">First Name</label>
+              <input type="text" class="form-control" id="fname" name="fname" maxlength="50" required
+                     value="<%= record && record.fname ? record.fname : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="mname">Middle Name</label>
+              <input type="text" class="form-control" id="mname" name="mname" maxlength="50"
+                     value="<%= record && record.mname ? record.mname : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="lname">Last Name</label>
+              <input type="text" class="form-control" id="lname" name="lname" maxlength="50" required
+                     value="<%= record && record.lname ? record.lname : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="ssn">SSN</label>
+              <% if (isEdit) { %>
+                <input type="text" class="form-control" id="ssn" disabled
+                       value="<%= record.original_ssn || record.ssn %>">
+              <% } else { %>
+                <input type="text" class="form-control" id="ssn" name="ssn" pattern="[0-9]{14}" required
+                       value="<%= record && record.ssn ? record.ssn : '' %>">
+              <% } %>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="city">City</label>
+              <input type="text" class="form-control" id="city" name="city" maxlength="100" required
+                     value="<%= record && record.city ? record.city : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="street">Street</label>
+              <input type="text" class="form-control" id="street" name="street" maxlength="150" required
+                     value="<%= record && record.street ? record.street : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="phone">Phone</label>
+              <input type="text" class="form-control" id="phone" name="phone" pattern="[0-9]{8,15}" required
+                     value="<%= record && record.phone ? record.phone : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <input type="email" class="form-control" id="email" name="email" maxlength="255"
+                     value="<%= record && record.email ? record.email : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="dob">Date of Birth</label>
+              <input type="date" class="form-control" id="dob" name="dob" required
+                     value="<%= record ? dateInput(record.dob) : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="gender">Gender</label>
+              <select class="form-select" id="gender" name="gender" required>
+                <option value="M" <%= record && record.gender === 'M' ? 'selected' : '' %>>Male</option>
+                <option value="F" <%= record && record.gender === 'F' ? 'selected' : '' %>>Female</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="nationality">Nationality</label>
+              <input type="text" class="form-control" id="nationality" name="nationality" maxlength="50" required
+                     value="<%= record && record.nationality ? record.nationality : 'Egyptian' %>">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save"></i> Save Client
+            </button>
+            <% if (isEdit) { %>
+              <a class="btn btn-outline-secondary" href="/clients">Cancel</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

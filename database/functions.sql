@@ -1,6 +1,5 @@
 ALTER SESSION SET CURRENT_SCHEMA = bank;
 
-
 CREATE OR REPLACE FUNCTION fn_account_balance (p_account_no IN NUMBER)
 RETURN NUMBER AS
     v_balance Account.Balance%TYPE;
@@ -13,7 +12,6 @@ EXCEPTION
 END;
 /
 
-
 CREATE OR REPLACE FUNCTION fn_client_total_balance (p_ssn IN VARCHAR2)
 RETURN NUMBER AS
     v_total NUMBER;
@@ -23,7 +21,6 @@ BEGIN
     RETURN v_total;
 END;
 /
-
 
 CREATE OR REPLACE FUNCTION fn_client_age (p_ssn IN VARCHAR2)
 RETURN NUMBER AS

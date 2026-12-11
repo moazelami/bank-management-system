@@ -1,6 +1,5 @@
 ALTER SESSION SET CURRENT_SCHEMA = bank;
 
-
 CREATE OR REPLACE PROCEDURE sp_deposit (
     p_account_no IN NUMBER,
     p_amount     IN NUMBER
@@ -62,7 +61,6 @@ EXCEPTION
         RAISE_APPLICATION_ERROR(-20003, 'Account not found');
 END;
 /
-
 
 CREATE OR REPLACE PROCEDURE sp_transfer (
     p_from   IN NUMBER,

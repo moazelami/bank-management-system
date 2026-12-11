@@ -1,0 +1,137 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="text-muted small">Overview of the bank database</div>
+  </div>
+  <a href="/reports" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-file-earmark-bar-graph"></i> Open Reports
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-building"></i></div>
+        <div class="stat-value"><%= stats.branches %></div>
+        <div class="stat-label">Branches</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-people"></i></div>
+        <div class="stat-value"><%= stats.employees %></div>
+        <div class="stat-label">Employees</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-person-vcard"></i></div>
+        <div class="stat-value"><%= stats.clients %></div>
+        <div class="stat-label">Clients</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-wallet2"></i></div>
+        <div class="stat-value"><%= stats.accounts %></div>
+        <div class="stat-label">Accounts</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-danger-subtle text-danger mb-2"><i class="bi bi-credit-card"></i></div>
+        <div class="stat-value"><%= stats.cards %></div>
+        <div class="stat-label">Cards</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="stat-icon bg-secondary-subtle text-secondary mb-2"><i class="bi bi-arrow-left-right"></i></div>
+        <div class="stat-value"><%= stats.transactions %></div>
+        <div class="stat-label">Transactions</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Transactions</span>
+        <a href="/transactions" class="btn btn-sm btn-outline-secondary">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th class="text-end">Amount</th>
+              <th>From</th>
+              <th>To</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!recent.length) { %>
+              <tr><td colspan="6" class="empty-state">No transactions found.</td></tr>
+            <% } %>
+            <% recent.forEach((txn) => { %>
+              <tr>
+                <td><a href="/transactions?focus=<%= txn.transaction_no %>"><%= txn.transaction_no %></a></td>
+                <td>
+                  <span class="badge <%= txn.transaction_type === 'Deposit' ? 'text-bg-success' : txn.transaction_type === 'Withdraw' ? 'text-bg-warning' : 'text-bg-primary' %>">
+                    <%= txn.transaction_type %>
+                  </span>
+                </td>
+                <td><%= formatDateTime(txn.transaction_date) %></td>
+                <td class="text-end"><%= money(txn.transaction_amount) %></td>
+                <td><%= txn.from_account || '—' %></td>
+                <td><%= txn.to_account || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">Quick Actions</div>
+      <div class="card-body d-grid gap-2">
+        <a href="/transactions" class="btn btn-outline-primary text-start">
+          <i class="bi bi-cash-coin"></i> Deposit / Withdraw / Transfer
+        </a>
+        <a href="/clients" class="btn btn-outline-secondary text-start">
+          <i class="bi bi-person-plus"></i> Add a Client
+        </a>
+        <a href="/accounts" class="btn btn-outline-secondary text-start">
+          <i class="bi bi-wallet2"></i> Add an Account
+        </a>
+        <a href="/reports?report=customers" class="btn btn-outline-secondary text-start">
+          <i class="bi bi-file-earmark-text"></i> Customer Accounts Report
+        </a>
+        <a href="/reports?report=transactions" class="btn btn-outline-secondary text-start">
+          <i class="bi bi-receipt"></i> Transactions Report
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

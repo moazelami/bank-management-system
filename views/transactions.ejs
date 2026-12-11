@@ -1,0 +1,232 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading">
+  <div>
+    <h1>Transactions</h1>
+    <div class="text-muted small">Deposit, withdraw, transfer, and browse the transaction ledger</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">New Transaction</div>
+      <div class="card-body">
+        <% if (formError) { %>
+          <div class="alert alert-danger py-2"><%= formError %></div>
+        <% } %>
+
+        <ul class="nav nav-pills mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <%= formType === 'deposit' ? 'active' : '' %>" data-bs-toggle="pill"
+                    data-bs-target="#deposit-pane" type="button" role="tab">
+              <i class="bi bi-arrow-down-circle"></i> Deposit
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <%= formType === 'withdraw' ? 'active' : '' %>" data-bs-toggle="pill"
+                    data-bs-target="#withdraw-pane" type="button" role="tab">
+              <i class="bi bi-arrow-up-circle"></i> Withdraw
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <%= formType === 'transfer' ? 'active' : '' %>" data-bs-toggle="pill"
+                    data-bs-target="#transfer-pane" type="button" role="tab">
+              <i class="bi bi-arrow-left-right"></i> Transfer
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade <%= formType === 'deposit' ? 'show active' : '' %>" id="deposit-pane" role="tabpanel">
+            <form method="post" action="/transactions/deposit">
+              <div class="mb-3">
+                <label class="form-label" for="deposit_account">Account</label>
+                <select class="form-select" id="deposit_account" name="account_no" required>
+                  <option value="">Select an active account</option>
+                  <% accounts.forEach((account) => { %>
+                    <option value="<%= account.account_no %>">
+                      #<%= account.account_no %> — <%= account.client_name %> (<%= account.currency %>, balance <%= money(account.balance) %>)
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="deposit_amount">Amount</label>
+                <input type="number" class="form-control" id="deposit_amount" name="amount" step="0.01" min="0.01" required>
+              </div>
+              <button class="btn btn-success" type="submit"><i class="bi bi-check2"></i> Deposit</button>
+            </form>
+          </div>
+
+          <div class="tab-pane fade <%= formType === 'withdraw' ? 'show active' : '' %>" id="withdraw-pane" role="tabpanel">
+            <form method="post" action="/transactions/withdraw">
+              <div class="mb-3">
+                <label class="form-label" for="withdraw_account">Account</label>
+                <select class="form-select" id="withdraw_account" name="account_no" required>
+                  <option value="">Select an active account</option>
+                  <% accounts.forEach((account) => { %>
+                    <option value="<%= account.account_no %>">
+                      #<%= account.account_no %> — <%= account.client_name %> (<%= account.currency %>, balance <%= money(account.balance) %>)
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="withdraw_amount">Amount</label>
+                <input type="number" class="form-control" id="withdraw_amount" name="amount" step="0.01" min="0.01" required>
+              </div>
+              <button class="btn btn-warning" type="submit"><i class="bi bi-check2"></i> Withdraw</button>
+            </form>
+          </div>
+
+          <div class="tab-pane fade <%= formType === 'transfer' ? 'show active' : '' %>" id="transfer-pane" role="tabpanel">
+            <form method="post" action="/transactions/transfer">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="from_account">From Account</label>
+                  <select class="form-select" id="from_account" name="from_account" required>
+                    <option value="">Select an active account</option>
+                    <% accounts.forEach((account) => { %>
+                      <option value="<%= account.account_no %>">
+                        #<%= account.account_no %> — <%= account.client_name %> (<%= account.currency %>)
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="to_account">To Account</label>
+                  <select class="form-select" id="to_account" name="to_account" required>
+                    <option value="">Select an active account</option>
+                    <% accounts.forEach((account) => { %>
+                      <option value="<%= account.account_no %>">
+                        #<%= account.account_no %> — <%= account.client_name %> (<%= account.currency %>)
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="transfer_amount">Amount</label>
+                  <input type="number" class="form-control" id="transfer_amount" name="amount" step="0.01" min="0.01" required>
+                </div>
+              </div>
+              <div class="form-text mb-2">Both accounts must be active and use the same currency.</div>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Transfer</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <% if (focus) { %>
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Transaction #<%= focus.transaction_no %></span>
+          <div class="record-nav no-print">
+            <a class="btn btn-sm btn-outline-secondary <%= prev ? '' : 'disabled' %>"
+               href="<%= prev ? '/transactions?focus=' + prev : '#' %>" title="Previous transaction">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary <%= next ? '' : 'disabled' %>"
+               href="<%= next ? '/transactions?focus=' + next : '#' %>" title="Next transaction">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0 small">
+            <dt class="col-5">Type</dt><dd class="col-7"><%= focus.transaction_type %></dd>
+            <dt class="col-5">Date</dt><dd class="col-7"><%= formatDateTime(focus.transaction_date) %></dd>
+            <dt class="col-5">Amount</dt><dd class="col-7"><%= money(focus.transaction_amount) %></dd>
+            <dt class="col-5">From</dt>
+            <dd class="col-7"><%= focus.from_account || '—' %><%= focus.from_client_name ? ' — ' + focus.from_client_name : '' %></dd>
+            <dt class="col-5">To</dt>
+            <dd class="col-7"><%= focus.to_account || '—' %><%= focus.to_client_name ? ' — ' + focus.to_client_name : '' %></dd>
+          </dl>
+          <div class="alert alert-light border small mt-3 mb-0">
+            Transactions are append-only ledger entries. They cannot be edited or deleted from this application.
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <div class="card-header">Filter Transactions</div>
+      <div class="card-body">
+        <form method="get" action="/transactions" class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label" for="type">Type</label>
+            <select class="form-select" id="type" name="type">
+              <option value="">All types</option>
+              <% ['Deposit', 'Withdraw', 'Transfer'].forEach((type) => { %>
+                <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="account">Account</label>
+            <select class="form-select" id="account" name="account">
+              <option value="">All accounts</option>
+              <% accounts.forEach((account) => { %>
+                <option value="<%= account.account_no %>" <%= String(filters.account) === String(account.account_no) ? 'selected' : '' %>>
+                  #<%= account.account_no %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+            <a class="btn btn-outline-secondary" href="/transactions">Clear</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Transaction Ledger</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th class="text-end">Amount</th>
+          <th>From Account</th>
+          <th>To Account</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!transactions.length) { %>
+          <tr><td colspan="6" class="empty-state">No transactions match the selected filters.</td></tr>
+        <% } %>
+        <% transactions.forEach((txn) => { %>
+          <tr>
+            <td><a href="/transactions?focus=<%= txn.transaction_no %>"><%= txn.transaction_no %></a></td>
+            <td>
+              <span class="badge <%= txn.transaction_type === 'Deposit' ? 'text-bg-success' : txn.transaction_type === 'Withdraw' ? 'text-bg-warning' : 'text-bg-primary' %>">
+                <%= txn.transaction_type %>
+              </span>
+            </td>
+            <td><%= formatDateTime(txn.transaction_date) %></td>
+            <td class="text-end"><%= money(txn.transaction_amount) %></td>
+            <td>
+              <%= txn.from_account || '—' %>
+              <% if (txn.from_client_name) { %><div class="text-muted small"><%= txn.from_client_name %></div><% } %>
+            </td>
+            <td>
+              <%= txn.to_account || '—' %>
+              <% if (txn.to_client_name) { %><div class="text-muted small"><%= txn.to_client_name %></div><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

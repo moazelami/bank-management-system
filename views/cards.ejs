@@ -1,0 +1,142 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading">
+  <div>
+    <h1>Cards</h1>
+    <div class="text-muted small">Manage payment cards. Only the last four digits are shown.</div>
+  </div>
+  <a href="/cards" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> New Card
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="card-header">Card List</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Card</th>
+              <th>Type</th>
+              <th>Expiry</th>
+              <th>Account</th>
+              <th>Client</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!cards.length) { %>
+              <tr><td colspan="7" class="empty-state">No cards found.</td></tr>
+            <% } %>
+            <% cards.forEach((card) => { %>
+              <tr>
+                <td><strong><%= card.card_id %></strong></td>
+                <td><span class="font-monospace">•••• •••• •••• <%= card.card_last4 %></span></td>
+                <td><%= card.card_type %></td>
+                <td><%= formatDate(card.exp_date) %></td>
+                <td>
+                  <%= card.account_no %>
+                  <div class="text-muted small"><%= card.iban %></div>
+                </td>
+                <td><%= card.client_name %></td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" href="/cards?edit=<%= card.card_id %>">Edit</a>
+                  <form method="post" action="/cards/delete" class="d-inline" data-confirm="Delete this card?">
+                    <input type="hidden" name="card_id" value="<%= card.card_id %>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><%= isEdit ? 'Edit Card' : 'New Card' %></span>
+        <% if (isEdit) { %>
+          <div class="record-nav no-print">
+            <a class="btn btn-sm btn-outline-secondary <%= prev ? '' : 'disabled' %>"
+               href="<%= prev ? '/cards?edit=' + prev : '#' %>" title="Previous card">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary <%= next ? '' : 'disabled' %>"
+               href="<%= next ? '/cards?edit=' + next : '#' %>" title="Next card">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <% if (formError) { %>
+          <div class="alert alert-danger py-2"><%= formError %></div>
+        <% } %>
+
+        <form method="post" action="/cards/save">
+          <% if (isEdit) { %>
+            <input type="hidden" name="card_id" value="<%= record.card_id %>">
+          <% } %>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="card_token">Card Token</label>
+              <input type="text" class="form-control" id="card_token" name="card_token" maxlength="255"
+                     <%= isEdit ? '' : 'required' %>
+                     placeholder="<%= isEdit ? 'Leave blank to keep the current token' : 'Opaque payment token' %>">
+              <div class="form-text">The full card number, PIN, and CVC are never stored or displayed.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="card_last4">Last 4 Digits</label>
+              <input type="text" class="form-control" id="card_last4" name="card_last4"
+                     pattern="[0-9]{4}" maxlength="4" required
+                     value="<%= record && record.card_last4 ? record.card_last4 : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="card_type">Card Type</label>
+              <select class="form-select" id="card_type" name="card_type" required>
+                <% ['Debit', 'Credit', 'Prepaid'].forEach((type) => { %>
+                  <option value="<%= type %>" <%= record && record.card_type === type ? 'selected' : '' %>><%= type %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="exp_date">Expiry Date</label>
+              <input type="date" class="form-control" id="exp_date" name="exp_date" required
+                     value="<%= record ? dateInput(record.exp_date) : '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="account_no">Account</label>
+              <select class="form-select" id="account_no" name="account_no" required>
+                <option value="">Select an account</option>
+                <% accounts.forEach((account) => { %>
+                  <option value="<%= account.account_no %>"
+                    <%= record && String(record.account_no) === String(account.account_no) ? 'selected' : '' %>>
+                    #<%= account.account_no %> — <%= account.client_name %> (<%= account.currency %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save"></i> Save Card
+            </button>
+            <% if (isEdit) { %>
+              <a class="btn btn-outline-secondary" href="/cards">Cancel</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

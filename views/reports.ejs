@@ -1,0 +1,191 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading no-print">
+  <div>
+    <h1>Reports</h1>
+    <div class="text-muted small">Generate and print banking reports</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm <%= report === 'customers' ? 'btn-primary' : 'btn-outline-primary' %>"
+       href="/reports?report=customers">Customer Accounts</a>
+    <a class="btn btn-sm <%= report === 'transactions' ? 'btn-primary' : 'btn-outline-primary' %>"
+       href="/reports?report=transactions">Transactions</a>
+  </div>
+</div>
+
+<div class="card mb-3 no-print">
+  <div class="card-header">
+    <%= report === 'customers' ? 'Customer Accounts Report' : 'Transactions Report' %> — Filters
+  </div>
+  <div class="card-body">
+    <% if (report === 'customers') { %>
+      <form method="get" action="/reports" class="row g-2 align-items-end">
+        <input type="hidden" name="report" value="customers">
+        <div class="col-md-4">
+          <label class="form-label" for="q">Client Name or SSN</label>
+          <input type="text" class="form-control" id="q" name="q" value="<%= filters.q || '' %>" placeholder="Search...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="type">Account Type</label>
+          <select class="form-select" id="type" name="type">
+            <option value="">All types</option>
+            <% ['Savings', 'Current', 'Fixed_Deposit'].forEach((type) => { %>
+              <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">All</option>
+            <% ['Active', 'Frozen', 'Closed'].forEach((status) => { %>
+              <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="branch">Branch</label>
+          <select class="form-select" id="branch" name="branch">
+            <option value="">All branches</option>
+            <% branches.forEach((branch) => { %>
+              <option value="<%= branch.branch_no %>" <%= String(filters.branch) === String(branch.branch_no) ? 'selected' : '' %>>
+                #<%= branch.branch_no %> — <%= branch.branch_address %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Run Report</button>
+          <a class="btn btn-outline-secondary" href="/reports?report=customers">Reset</a>
+          <button class="btn btn-outline-dark ms-auto" type="button" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+          </button>
+        </div>
+      </form>
+    <% } else { %>
+      <form method="get" action="/reports" class="row g-2 align-items-end">
+        <input type="hidden" name="report" value="transactions">
+        <div class="col-md-2">
+          <label class="form-label" for="type">Type</label>
+          <select class="form-select" id="type" name="type">
+            <option value="">All types</option>
+            <% ['Deposit', 'Withdraw', 'Transfer'].forEach((type) => { %>
+              <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="account">Account</label>
+          <select class="form-select" id="account" name="account">
+            <option value="">All accounts</option>
+            <% accounts.forEach((account) => { %>
+              <option value="<%= account.account_no %>" <%= String(filters.account) === String(account.account_no) ? 'selected' : '' %>>
+                #<%= account.account_no %> — <%= account.iban %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="date_from">From Date</label>
+          <input type="date" class="form-control" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="date_to">To Date</label>
+          <input type="date" class="form-control" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Run</button>
+          <a class="btn btn-outline-secondary" href="/reports?report=transactions">Reset</a>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-outline-dark" type="button" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+          </button>
+        </div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="print-header">
+  <h2>Bank Management System</h2>
+  <h4><%= report === 'customers' ? 'Customer Accounts Report' : 'Transactions Report' %></h4>
+  <p class="text-muted">Generated on <%= formatDateTime(new Date()) %></p>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><%= report === 'customers' ? 'Customer Accounts' : 'Transactions' %> (<%= rows.length %> rows)</span>
+  </div>
+  <div class="table-responsive">
+    <% if (report === 'customers') { %>
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Client Name</th>
+            <th>SSN</th>
+            <th>Account No.</th>
+            <th>IBAN</th>
+            <th>Type</th>
+            <th class="text-end">Balance</th>
+            <th>Status</th>
+            <th>Branch</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!rows.length) { %>
+            <tr><td colspan="8" class="empty-state">No accounts match the selected filters.</td></tr>
+          <% } %>
+          <% rows.forEach((row) => { %>
+            <tr>
+              <td><%= row.customer_name %></td>
+              <td><%= row.ssn %></td>
+              <td><%= row.account_no %></td>
+              <td class="font-monospace small"><%= row.iban %></td>
+              <td><%= row.account_type %></td>
+              <td class="text-end"><%= money(row.balance) %></td>
+              <td><%= row.account_status %></td>
+              <td>#<%= row.branch_no %> — <%= row.branch_address %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th class="text-end">Amount</th>
+            <th>Source Account</th>
+            <th>Destination Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!rows.length) { %>
+            <tr><td colspan="6" class="empty-state">No transactions match the selected filters.</td></tr>
+          <% } %>
+          <% rows.forEach((row) => { %>
+            <tr>
+              <td><%= row.transaction_no %></td>
+              <td><%= row.transaction_type %></td>
+              <td><%= formatDateTime(row.transaction_date) %></td>
+              <td class="text-end"><%= money(row.transaction_amount) %></td>
+              <td>
+                <%= row.from_account || '—' %>
+                <% if (row.from_client_name) { %><div class="text-muted small"><%= row.from_client_name %></div><% } %>
+              </td>
+              <td>
+                <%= row.to_account || '—' %>
+                <% if (row.to_client_name) { %><div class="text-muted small"><%= row.to_client_name %></div><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

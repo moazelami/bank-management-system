@@ -1,0 +1,164 @@
+<%- include('partials/header', { title: title, active: active }) %>
+
+<div class="page-heading">
+  <div>
+    <h1>Branches</h1>
+    <div class="text-muted small">Manage branches and their phone numbers</div>
+  </div>
+  <a href="/branches" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> New Branch
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header">Branch List</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Address</th>
+              <th>Manager</th>
+              <th class="text-center">Employees</th>
+              <th class="text-center">Accounts</th>
+              <th class="text-center">Phones</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!branches.length) { %>
+              <tr><td colspan="7" class="empty-state">No branches found.</td></tr>
+            <% } %>
+            <% branches.forEach((branch) => { %>
+              <tr>
+                <td><strong><%= branch.branch_no %></strong></td>
+                <td><%= branch.branch_address %></td>
+                <td><%= branch.manager_name || '—' %></td>
+                <td class="text-center"><%= branch.employee_count %></td>
+                <td class="text-center"><%= branch.account_count %></td>
+                <td class="text-center"><%= branch.phone_count %></td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" href="/branches?edit=<%= branch.branch_no %>">Edit</a>
+                  <form method="post" action="/branches/delete" class="d-inline" data-confirm="Delete this branch? Related employees or accounts will block deletion.">
+                    <input type="hidden" name="branch_no" value="<%= branch.branch_no %>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><%= isEdit ? 'Edit Branch' : 'New Branch' %></span>
+        <% if (isEdit) { %>
+          <div class="record-nav no-print">
+            <a class="btn btn-sm btn-outline-secondary <%= prev ? '' : 'disabled' %>"
+               href="<%= prev ? '/branches?edit=' + prev : '#' %>" title="Previous branch">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary <%= next ? '' : 'disabled' %>"
+               href="<%= next ? '/branches?edit=' + next : '#' %>" title="Next branch">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <% if (formError) { %>
+          <div class="alert alert-danger py-2"><%= formError %></div>
+        <% } %>
+
+        <form method="post" action="/branches/save">
+          <% if (isEdit) { %>
+            <input type="hidden" name="branch_no" value="<%= record.branch_no %>">
+          <% } %>
+
+          <div class="mb-3">
+            <label class="form-label" for="branch_address">Branch Address</label>
+            <input type="text" class="form-control" id="branch_address" name="branch_address"
+                   maxlength="255" required
+                   value="<%= record && record.branch_address ? record.branch_address : '' %>">
+          </div>
+
+          <% if (isEdit) { %>
+            <div class="mb-3">
+              <label class="form-label" for="manager_e_id">Manager</label>
+              <select class="form-select" id="manager_e_id" name="manager_e_id">
+                <option value="">— No manager —</option>
+                <% employees.forEach((employee) => { %>
+                  <option value="<%= employee.e_id %>"
+                    <%= record.manager_e_id && String(record.manager_e_id) === String(employee.e_id) ? 'selected' : '' %>>
+                    #<%= employee.e_id %> — <%= employee.full_name %>
+                  </option>
+                <% }) %>
+              </select>
+              <div class="form-text">Only employees assigned to this branch can be selected.</div>
+            </div>
+          <% } else { %>
+            <div class="alert alert-info py-2 small">
+              The manager can be assigned after the branch is created.
+            </div>
+          <% } %>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save"></i> Save Branch
+            </button>
+            <% if (isEdit) { %>
+              <a class="btn btn-outline-secondary" href="/branches">Cancel</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <% if (isEdit) { %>
+      <div class="card">
+        <div class="card-header">Branch Phones</div>
+        <div class="card-body">
+          <% if (!phones.length) { %>
+            <p class="text-muted small mb-2">No phone numbers yet.</p>
+          <% } %>
+          <% phones.forEach((phone) => { %>
+            <div class="d-flex gap-2 mb-2">
+              <form method="post" action="/branches/phone/save" class="d-flex gap-2 flex-grow-1">
+                <input type="hidden" name="branch_no" value="<%= record.branch_no %>">
+                <input type="hidden" name="old_phone" value="<%= phone.phone %>">
+                <input type="text" class="form-control form-control-sm" name="phone"
+                       value="<%= phone.phone %>" pattern="[0-9]{8,15}" required>
+                <button class="btn btn-sm btn-outline-primary" type="submit" title="Update phone">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+              </form>
+              <form method="post" action="/branches/phone/delete" data-confirm="Delete this phone number?">
+                <input type="hidden" name="branch_no" value="<%= record.branch_no %>">
+                <input type="hidden" name="phone" value="<%= phone.phone %>">
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete phone">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          <% }) %>
+
+          <hr>
+          <form method="post" action="/branches/phone/save" class="d-flex gap-2">
+            <input type="hidden" name="branch_no" value="<%= record.branch_no %>">
+            <input type="text" class="form-control form-control-sm" name="phone"
+                   placeholder="8 to 15 digits" pattern="[0-9]{8,15}" required>
+            <button class="btn btn-sm btn-primary text-nowrap" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,10 +1,5 @@
 ALTER SESSION SET CURRENT_SCHEMA = bank;
 
--- One trigger per table.
--- Oracle does not allow SYSDATE in CHECK constraints, so the
--- "age 18 or more" rule is enforced with triggers instead.
-
--- ---------- Branch ----------
 CREATE OR REPLACE TRIGGER trg_branch_manager
 BEFORE INSERT OR UPDATE OF Manager_E_Id ON Branch
 FOR EACH ROW
@@ -24,7 +19,6 @@ EXCEPTION
 END;
 /
 
--- ---------- Branch_Phone ----------
 CREATE OR REPLACE TRIGGER trg_branch_phone_normalize
 BEFORE INSERT OR UPDATE OF Phone ON Branch_Phone
 FOR EACH ROW
@@ -33,7 +27,6 @@ BEGIN
 END;
 /
 
--- ---------- Client ----------
 CREATE OR REPLACE TRIGGER trg_client_age
 BEFORE INSERT OR UPDATE OF DOB ON Client
 FOR EACH ROW
@@ -44,7 +37,6 @@ BEGIN
 END;
 /
 
--- ---------- Employee ----------
 CREATE OR REPLACE TRIGGER trg_employee_age
 BEFORE INSERT OR UPDATE OF DOB ON Employee
 FOR EACH ROW
@@ -55,7 +47,6 @@ BEGIN
 END;
 /
 
--- ---------- Account ----------
 CREATE OR REPLACE TRIGGER trg_account_closed_balance
 BEFORE INSERT OR UPDATE OF Account_Status, Balance ON Account
 FOR EACH ROW
@@ -66,7 +57,6 @@ BEGIN
 END;
 /
 
--- ---------- Card ----------
 CREATE OR REPLACE TRIGGER trg_card_validity
 BEFORE INSERT OR UPDATE OF Exp_Date, Account_No ON Card
 FOR EACH ROW
@@ -89,7 +79,6 @@ EXCEPTION
 END;
 /
 
--- ---------- Transactions ----------
 CREATE OR REPLACE TRIGGER trg_transaction_accounts
 BEFORE INSERT OR UPDATE OF From_Account, To_Account, Transaction_Type ON Transactions
 FOR EACH ROW

@@ -250,6 +250,153 @@ The database was implemented using **Oracle SQL**. The SQL scripts are available
   - `CARD` — `trg_card_validity`: expiry must be in the future, and cards cannot be issued for closed accounts
   - `TRANSACTIONS` — `trg_transaction_accounts`: accounts must be active, and transfers must use the same currency
 
+## Web Application
+
+A simple web front end for the database is included in the repository root. It uses **Node.js**, **Express**, **EJS**, **Bootstrap 5**, and vanilla JavaScript, and connects to Oracle with the official `oracledb` package. No other frameworks or build tools are required.
+
+### Features
+
+- Dashboard with live counts and recent transactions
+- Create, read, update, and delete for:
+  - Branches and branch phone numbers
+  - Employees
+  - Clients
+  - Accounts
+  - Cards
+- Dynamic dropdowns (LOVs) for every foreign key
+- Previous/Next buttons to move between real records
+- Deposit, withdraw, and transfer forms that call the existing `sp_deposit`, `sp_withdraw`, and `sp_transfer` procedures
+- Transaction filters and focus navigation
+- Two reports with filters and browser printing:
+  - Customer Accounts Report
+  - Transactions Report
+- Flash-style success and error messages, server-side validation, and safe error mapping
+
+### Important behaviour
+
+- Transactions are an **append-only ledger**. They are created through the database procedures and are intentionally not editable or deletable from the web interface, because changing them directly would desynchronize account balances.
+- Cards store only an opaque `card_token` and `card_last4`. The token is never displayed, and full card numbers, PINs, and CVCs are never stored or shown.
+- Deletions always go through the database, so foreign-key and check constraints still apply.
+
+### Project structure
+
+```text
+bank-management-system/
+├── public/
+│   ├── css/style.css
+│   └── js/main.js
+├── views/
+│   ├── partials/
+│   │   ├── header.ejs
+│   │   └── footer.ejs
+│   ├── dashboard.ejs
+│   ├── branches.ejs
+│   ├── employees.ejs
+│   ├── clients.ejs
+│   ├── accounts.ejs
+│   ├── cards.ejs
+│   ├── transactions.ejs
+│   ├── reports.ejs
+│   └── error.ejs
+├── database/            (existing SQL scripts)
+├── db.js                (Oracle connection pool and query helper)
+├── app.js               (Express routes)
+├── .env.example
+├── package.json
+└── README.md
+```
+
+### Prerequisites
+
+1. **Node.js 18 or newer** (tested with Node.js 22).
+2. A running **Oracle Database** with the `bank` schema installed.
+3. Network access to Oracle from the machine running the app.
+
+### 1. Set up the database
+
+If the schema is not installed yet, run the SQL scripts in order as the `bank` user:
+
+```text
+database/schema.sql
+database/data.sql
+database/views.sql
+database/procedures.sql
+database/functions.sql
+database/triggers.sql
+```
+
+For example, using SQL*Plus:
+
+```bash
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/schema.sql
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/data.sql
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/views.sql
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/procedures.sql
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/functions.sql
+sqlplus bank/your_password@localhost:1521/FREEPDB1 @database/triggers.sql
+```
+
+The scripts end with `ALTER SESSION SET CURRENT_SCHEMA = bank;`, so they also work when the schema owner differs from the connecting user, as long as that user has the required privileges.
+
+### 2. Configure environment variables
+
+Copy the example file and edit the values:
+
+```bash
+cp .env.example .env
+```
+
+`.env`:
+
+```dotenv
+PORT=3000
+NODE_ENV=development
+
+DB_USER=bank
+DB_PASSWORD=your_password
+DB_CONNECT_STRING=localhost:1521/FREEPDB1
+```
+
+- `DB_CONNECT_STRING` can use the Easy Connect format `host:port/service_name`.
+- Do not commit `.env`; it is already listed in `.gitignore`.
+
+### 3. Install dependencies and run
+
+```bash
+npm install
+npm start
+```
+
+Open <http://localhost:3000> in a browser.
+
+For development with automatic restart on file changes:
+
+```bash
+npm run dev
+```
+
+### Application routes
+
+| Page | Route |
+| --- | --- |
+| Dashboard | `/` |
+| Branches and phones | `/branches` |
+| Employees | `/employees` |
+| Clients | `/clients` |
+| Accounts | `/accounts` |
+| Cards | `/cards` |
+| Transactions | `/transactions` |
+| Reports | `/reports?report=customers` or `/reports?report=transactions` |
+
+### Notes for testing and demonstration
+
+- Use the **Branches** page to add phone numbers for a branch after creating it.
+- A branch manager can only be selected after the branch exists and has employees.
+- Closed accounts must have a zero balance.
+- A transfer requires two different active accounts with the same currency.
+- The transaction report date filters compare whole calendar days, so a "To Date" includes all transactions on that day.
+- The Oracle connection pool is closed on `SIGINT` (Ctrl+C).
+
 ## Authors
 - Moaz Elimy
 - Yousuf Mahmoud
