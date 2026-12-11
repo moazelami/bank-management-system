@@ -15,7 +15,7 @@ bank-management-system/
 │   └── 06_triggers.sql     ← الـ Triggers (لسه)
 ├── backend/                ← Express + oracledb (لسه)
 ├── frontend/               ← الـ Forms والـ Reports (لسه)
-├── docs/                   ← صور الـ ER والـ Normalization
+├── docs/                   ← صورة الـ ER والـ Relational Mapping
 └── README.md
 ```
 

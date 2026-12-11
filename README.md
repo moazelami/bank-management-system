@@ -121,12 +121,65 @@ The relational mapping shows how the ER diagram is converted into database table
 ![Mapping](docs/BankDB-Relational-Mapping.jpg)  
 
 ## Normalization
-The design follows normalization rules up to 3NF.  
+The design follows normalization rules up to **3NF**:
 
-**🔴 Note: The data used in the normalization pictures are not real and its used for illustration purposes.**
+- **1NF** — every attribute is atomic, and repeating groups are removed. The multivalued branch phone attribute is stored in its own relation, `BRANCH_PHONE`.
+- **2NF** — every non-key attribute depends on the whole primary key. This only affects the composite key of `BRANCH_PHONE (branch_no, phone)`, which has no non-key attributes.
+- **3NF** — there are no transitive dependencies: branch details are stored once in `BRANCH`, client details once in `CLIENT`, and `ACCOUNT` references `branch_no` and `client_ssn` instead of duplicating those details.
 
-![Normalization](docs/BankDB-Normalization-Picture1.jpg)
-![Normalization](docs/BankDB-Normalization-Picture2.jpg)  
+The tables below show the resulting normalized relations with illustrative sample rows.
+
+**🔴 Note: The data used in the normalization tables are not real and is used for illustration purposes.**
+
+### BRANCH
+| branch_no | branch_address | manager_e_id |
+| --- | --- | --- |
+| 10 | 10 Wall Street, NY | 1001 |
+| 12 | 55 Broadway, NY | 1002 |
+| 14 | 200 5th Avenue, NY | 1003 |
+
+### BRANCH_PHONE
+| branch_no | phone |
+| --- | --- |
+| 10 | +1 212-555-0110 |
+| 10 | +1 305-555-0199 |
+| 12 | +1 415-555-0192 |
+| 14 | +1 646-555-0188 |
+
+### EMPLOYEE
+| e_id | ssn | fname | mname | lname | address | phone | email | dob | gender | nationality | position | salary | branch_no |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1001 | 12345678901234 | John | Michael | Smith | 12 Madison Avenue, New York | +1 212-555-0101 | johnsmith@example.com | 1990-04-25 | M | American | Branch Manager | 9000.00 | 10 |
+| 1002 | 11234567890123 | Emily | Rose | Johnson | 45 Park Avenue, New York | +1 212-555-0123 | emilyrose@example.com | 1995-09-12 | F | American | Customer Service Representative | 7500.00 | 12 |
+| 1003 | 11123456789012 | David | Allen | Brown | 78 Lexington Avenue, New York | +1 212-555-0145 | davidbrown@example.com | 1988-07-18 | M | American | Financial Analyst | 11000.00 | 14 |
+
+### CLIENT
+| ssn | fname | mname | lname | city | street | phone | email | dob | gender | nationality |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 98765432101234 | Sarah | Jane | Williams | NY | 33 7th Avenue | +1 212-555-0188 | sarahjane@example.com | 1999-01-01 | F | American |
+| 99876543210987 | Robert | James | Davis | NY | 150 Columbus Circle | +1 212-555-0176 | robertdavis@example.com | 2000-07-19 | M | British |
+| 99987654321098 | Olivia | Grace | Miller | NY | 90 Wall Street | +1 212-555-0159 | oliviamiller@example.com | 1980-04-30 | F | British |
+
+### ACCOUNT
+| account_no | iban | balance | currency | account_type | account_status | created_date | client_ssn | branch_no |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1000000001 | EG380019000500000000263180002 | 5000.00 | EGP | Savings | Active | 2020-03-29 | 99876543210987 | 10 |
+| 1000000002 | EG380019000500000000263180003 | 12000.00 | USD | Current | Active | 2022-05-15 | 99876543210987 | 12 |
+| 1000000003 | EG380019000500000000263180004 | 1500.00 | EGP | Fixed_Deposit | Frozen | 2018-06-11 | 99987654321098 | 14 |
+
+### CARD
+| card_id | card_token | card_last4 | card_type | exp_date | account_no |
+| --- | --- | --- | --- | --- | --- |
+| 1 | tok_4f8a2c1e9b7d | 8300 | Debit | 2027-09-30 | 1000000001 |
+| 2 | tok_a91d3f6c2e40 | 8090 | Credit | 2026-12-31 | 1000000001 |
+| 3 | tok_77b5e0d4c318 | 4202 | Prepaid | 2028-03-31 | 1000000002 |
+
+### TRANSACTIONS
+| transaction_no | transaction_type | transaction_date | transaction_amount | from_account | to_account |
+| --- | --- | --- | --- | --- | --- |
+| 9000000001 | Withdraw | 2025-01-01 10:15:00+02:00 | 1000.00 | 1000000001 | NULL |
+| 9000000002 | Deposit | 2024-01-30 14:20:00+02:00 | 400.00 | NULL | 1000000002 |
+| 9000000003 | Transfer | 2025-01-02 09:05:00+02:00 | 2350.00 | 1000000002 | 1000000003 |
 
 ## SQL Implementation
 The database was implemented using **Oracle SQL**. The SQL scripts are available in the [database](database) folder, and should be run in order: [schema.sql](database/schema.sql), [data.sql](database/data.sql), [views.sql](database/views.sql), [procedures.sql](database/procedures.sql), [functions.sql](database/functions.sql), then [triggers.sql](database/triggers.sql). The scripts are run as the `bank` user, or the current schema is set with `ALTER SESSION SET CURRENT_SCHEMA = bank;`.
@@ -188,9 +241,8 @@ The database was implemented using **Oracle SQL**. The SQL scripts are available
 Full documentation of every SQL file and database object is available in [docs/ex.md](docs/ex.md).
 
 The design documents are available in the [docs](docs) folder:
+- [BankDB-ER-Diagram.jpg](docs/BankDB-ER-Diagram.jpg)
 - [BankDB-Relational-Mapping.jpg](docs/BankDB-Relational-Mapping.jpg)
-- [BankDB-Normalization-Picture1.jpg](docs/BankDB-Normalization-Picture1.jpg)
-- [BankDB-Normalization-Picture2.jpg](docs/BankDB-Normalization-Picture2.jpg)
 
 ## Authors
 - Moaz Elimy
