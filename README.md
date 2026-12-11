@@ -215,16 +215,6 @@ The tables below show the resulting normalized relations with illustrative sampl
 
 Docker Compose runs the Oracle database and the application stack.
 
-### Prerequisites
-
-- Docker Engine or Docker Desktop with Docker Compose v2 or newer.
-- At least **4 GB of memory** available to Docker. Oracle Database Free needs at least 2 GB; 4 GB is recommended.
-- About **10 GB of free disk space** for the Oracle image and database volume.
-- Port `3000` available on the host, or a different `APP_PORT` in `.env`.
-- The Oracle port is **not published to the host by default**, so there is no conflict with another local Oracle instance.
-
-The Compose stack was tested on Linux `x86_64`. The `gvenzl/oracle-free` image also publishes an `arm64` variant, but only `amd64` was verified.
-
 ### 1. Configure environment variables
 
 Copy the example file and change the passwords:
