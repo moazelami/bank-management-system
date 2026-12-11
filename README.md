@@ -26,79 +26,85 @@ The design is implemented in SQL under the [database](database) folder, with sam
 The ER diagram illustrates the structure of a banking database system and how its main entities are related.  
 
 The diagram includes:
-- Six entities representing the main components
-- Six relationships:
-  - Five one-to-many relationships
+- Seven entities representing the main components
+- Eight relationships:
+  - Seven one-to-many relationships
   - One one-to-one relationship
 
 ```mermaid
 erDiagram
     BRANCH {
-        int Branch_NO PK
-        string Branch_Address
-        string Phone "multivalued"
-        int Manager_E_ID FK "unique, Manage 1:1"
+        int branch_no PK "identity"
+        varchar(255) branch_address "NOT NULL"
+        int manager_e_id FK, UK "NULL allowed, works in this branch"
+    }
+    BRANCH_PHONE {
+        int branch_no PK, FK "ON DELETE CASCADE"
+        varchar(20) phone PK "CHECK 8-15 digits"
     }
     EMPLOYEE {
-        int E_ID PK
-        string SSN UK
-        string FName
-        string MName
-        string LName
-        string Address
-        string Phone
-        string Email
-        date DOB
-        string Gender
-        string Nationality
-        string Position
-        decimal Salary
-        int Branch_NO FK "Work_In"
+        int e_id PK "identity"
+        char(14) ssn UK "NOT NULL, CHECK 14 digits"
+        varchar(50) fname "NOT NULL"
+        varchar(50) mname
+        varchar(50) lname "NOT NULL"
+        varchar(255) address
+        varchar(20) phone "NOT NULL, CHECK 8-15 digits"
+        varchar(255) email UK "NOT NULL, CHECK email format"
+        date dob "NOT NULL, CHECK age 18 or more"
+        char(1) gender "NOT NULL, CHECK M or F"
+        varchar(50) nationality "NOT NULL"
+        varchar(50) position "NOT NULL"
+        numeric salary "NOT NULL, (12,2), CHECK above 0"
+        int branch_no FK "NOT NULL"
     }
     CLIENT {
-        string SSN PK
-        string FName
-        string MName
-        string LName
-        string City
-        string Street
-        string Phone
-        string Email
-        date DOB
-        string Gender
-        string Nationality
+        char(14) ssn PK "CHECK 14 digits"
+        varchar(50) fname "NOT NULL"
+        varchar(50) mname
+        varchar(50) lname "NOT NULL"
+        varchar(100) city "NOT NULL"
+        varchar(150) street "NOT NULL"
+        varchar(20) phone "NOT NULL, CHECK 8-15 digits"
+        varchar(255) email UK "CHECK email format"
+        date dob "NOT NULL, CHECK age 18 or more"
+        char(1) gender "NOT NULL, CHECK M or F"
+        varchar(50) nationality "NOT NULL"
     }
     ACCOUNT {
-        int Account_NO PK
-        string IBAN UK
-        decimal Balance
-        string Currency
-        string Account_Type
-        string Account_Status
-        date Created_Date
-        string Client_SSN FK "Has"
-        int Branch_NO FK "Opened_At"
+        bigint account_no PK "identity"
+        varchar(34) iban UK "NOT NULL, CHECK IBAN format"
+        numeric balance "NOT NULL, (15,2), DEFAULT 0, CHECK 0 or more"
+        char(3) currency "NOT NULL, DEFAULT EGP"
+        varchar(20) account_type "CHECK Savings, Current, Fixed_Deposit"
+        varchar(20) account_status "DEFAULT Active, CHECK Active, Frozen, Closed"
+        date created_date "NOT NULL, DEFAULT today"
+        char(14) client_ssn FK "NOT NULL"
+        int branch_no FK "NOT NULL"
     }
     CARD {
-        int Card_NO PK
-        string Card_Type
-        date Exp_Date
-        int Account_NO FK "Has_Card"
+        char(16) card_no PK "CHECK 16 digits"
+        varchar(20) card_type "NOT NULL, CHECK Debit, Credit, Prepaid"
+        date exp_date "NOT NULL"
+        bigint account_no FK "NOT NULL, ON DELETE CASCADE"
     }
-    TRANSACTION {
-        int Transaction_NO PK
-        string Transaction_Type
-        date Transaction_Date
-        decimal Transaction_Amount
-        int Account_NO FK "Perform"
+    TRANSACTIONS {
+        bigint transaction_no PK "identity"
+        varchar(20) transaction_type "NOT NULL, CHECK Deposit, Withdraw, Transfer"
+        timestamptz transaction_date "NOT NULL, DEFAULT now"
+        numeric transaction_amount "NOT NULL, (15,2), CHECK above 0"
+        bigint from_account FK "NULL in Deposit"
+        bigint to_account FK "NULL in Withdraw"
     }
 
     EMPLOYEE |o--|| BRANCH : "Manage (1:1)"
     BRANCH ||--|{ EMPLOYEE : "Work_In (1:N)"
+    BRANCH ||--o{ BRANCH_PHONE : "has (1:N)"
     BRANCH ||--o{ ACCOUNT : "Opened_At (1:N)"
     CLIENT ||--o{ ACCOUNT : "Has (1:N)"
     ACCOUNT ||--o{ CARD : "Has_Card (1:N)"
-    ACCOUNT ||--o{ TRANSACTION : "Perform (1:N)"
+    ACCOUNT |o--o{ TRANSACTIONS : "From (1:N)"
+    ACCOUNT |o--o{ TRANSACTIONS : "To (1:N)"
 ```
 
 ## Mapping 
