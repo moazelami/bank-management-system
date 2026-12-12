@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "${APP_USER:-}" != "bank" ]; then
-  echo "DB_USER must be 'bank' because the SQL scripts target the bank schema."
+if [ "${APP_USER:-}" != "BANK_APP" ]; then
+  echo "DB_USER must be 'BANK_APP' so the SQL scripts run in the application schema."
   exit 1
 fi
 
@@ -83,6 +83,26 @@ BEGIN
     RAISE_APPLICATION_ERROR(-20090, 'Expected 7 tables but found ' || v_count);
   END IF;
 
+  SELECT COUNT(*) INTO v_count
+  FROM user_constraints
+  WHERE constraint_type = 'R' AND status = 'ENABLED';
+  IF v_count <> 8 THEN
+    RAISE_APPLICATION_ERROR(-20102, 'Expected 8 enabled foreign keys but found ' || v_count);
+  END IF;
+
+  SELECT COUNT(*) INTO v_count
+  FROM user_constraints
+  WHERE constraint_name IN ('FK_EMPLOYEE_BRANCH', 'FK_BRANCH_MANAGER')
+    AND constraint_type = 'R' AND status = 'ENABLED';
+  IF v_count <> 2 THEN
+    RAISE_APPLICATION_ERROR(-20103, 'Branch/employee foreign keys are missing or disabled');
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM user_tab_identity_cols;
+  IF v_count <> 5 THEN
+    RAISE_APPLICATION_ERROR(-20104, 'Expected 5 identity columns but found ' || v_count);
+  END IF;
+
   SELECT COUNT(*) INTO v_count FROM user_views;
   IF v_count <> 3 THEN
     RAISE_APPLICATION_ERROR(-20091, 'Expected 3 views but found ' || v_count);
@@ -149,6 +169,58 @@ SQL
 
   echo "Schema verification passed."
 }
+
+trigger_privilege_count=$(sqlplus -s -L "$DB_CONNECT" <<'SQL'
+WHENEVER SQLERROR EXIT FAILURE
+WHENEVER OSERROR EXIT FAILURE
+SET HEADING OFF
+SET FEEDBACK OFF
+SET PAGESIZE 0
+SELECT COUNT(*) FROM session_privs WHERE privilege = 'CREATE TRIGGER';
+EXIT
+SQL
+) || {
+  echo "Could not verify BANK_APP's trigger privilege."
+  exit 1
+}
+trigger_privilege_count=$(printf '%s' "$trigger_privilege_count" | tr -d '[:space:]')
+
+if [[ ! "$trigger_privilege_count" =~ ^[0-9]+$ ]] || [ "$trigger_privilege_count" -lt 1 ]; then
+  echo "BANK_APP needs the CREATE TRIGGER system privilege before initialization."
+  echo "Have a DBA run: GRANT CREATE TRIGGER TO BANK_APP;"
+  exit 1
+fi
+
+schema_object_count=$(sqlplus -s -L "$DB_CONNECT" <<'SQL'
+WHENEVER SQLERROR EXIT FAILURE
+WHENEVER OSERROR EXIT FAILURE
+SET HEADING OFF
+SET FEEDBACK OFF
+SET PAGESIZE 0
+SELECT COUNT(*) FROM user_objects;
+EXIT
+SQL
+) || {
+  echo "Could not inspect the BANK_APP schema before initialization."
+  exit 1
+}
+schema_object_count=$(printf '%s' "$schema_object_count" | tr -d '[:space:]')
+
+if [[ ! "$schema_object_count" =~ ^[0-9]+$ ]]; then
+  echo "Could not determine whether the BANK_APP schema is empty."
+  exit 1
+fi
+
+if [ "$schema_object_count" -gt 0 ]; then
+  if verify_schema; then
+    echo "BANK_APP is already initialized; skipping DDL and sample data."
+    exit 0
+  fi
+
+  echo "BANK_APP contains existing objects but does not pass schema verification."
+  echo "Initialization stopped without changing any existing objects or data."
+  exit 1
+fi
 
 run_sql "${SQL_DIR}/schema.sql"
 run_sql "${SQL_DIR}/data.sql"

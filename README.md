@@ -228,12 +228,14 @@ cp .env.example .env
 ```dotenv
 APP_PORT=3000
 
-DB_USER=bank
+DB_USER=BANK_APP
 DB_PASSWORD=change_me_bank
 
 ORACLE_PASSWORD=change_me_sys
 ORACLE_SERVICE_NAME=FREEPDB1
 ```
+
+`DB_PASSWORD` must match the password assigned to the `BANK_APP` Oracle user, which needs the `CREATE TRIGGER` system privilege. The initializer creates the schema only when that user's schema is empty; it skips a fully initialized schema and stops without changing objects if it finds an incomplete or unexpected schema.
 
 ### 2. Start the stack
 
@@ -265,7 +267,7 @@ From inside the Compose network:
 Host: oracle
 Port: 1521
 Service name: FREEPDB1
-Application user: bank
+Application user: BANK_APP
 ```
 
 From the host, the database is not exposed by default. To connect with SQL*Plus or SQL Developer, uncomment the optional `ports` block in `docker-compose.yml` and set `ORACLE_HOST_PORT` in `.env`:
@@ -278,7 +280,7 @@ From the host, the database is not exposed by default. To connect with SQL*Plus 
 Then connect to `localhost:1521/FREEPDB1` with the application user or with `SYS`/`SYSTEM` and `ORACLE_PASSWORD`. You can also use the container directly:
 
 ```bash
-docker compose exec oracle sqlplus bank/change_me_bank@//localhost:1521/FREEPDB1
+docker compose exec oracle sqlplus BANK_APP/change_me_bank@//localhost:1521/FREEPDB1
 ```
 
 ### Stop and restart

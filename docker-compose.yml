@@ -6,7 +6,7 @@ services:
     container_name: bank-oracle
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD:-BankSys_Local_ChangeMe}
-      APP_USER: ${DB_USER:-bank}
+      APP_USER: ${DB_USER:-BANK_APP}
       APP_USER_PASSWORD: ${DB_PASSWORD:-BankApp_Local_ChangeMe}
       ORACLE_CHARACTERSET: AL32UTF8
       ORACLE_SERVICE_NAME: ${ORACLE_SERVICE_NAME:-FREEPDB1}
@@ -35,7 +35,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DB_USER: ${DB_USER:-bank}
+      DB_USER: ${DB_USER:-BANK_APP}
       DB_PASSWORD: ${DB_PASSWORD:-BankApp_Local_ChangeMe}
       DB_CONNECT_STRING: oracle:1521/${ORACLE_SERVICE_NAME:-FREEPDB1}
     ports:

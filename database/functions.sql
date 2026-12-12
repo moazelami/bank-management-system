@@ -1,5 +1,3 @@
-ALTER SESSION SET CURRENT_SCHEMA = bank;
-
 CREATE OR REPLACE FUNCTION fn_account_balance (p_account_no IN NUMBER)
 RETURN NUMBER AS
     v_balance Account.Balance%TYPE;

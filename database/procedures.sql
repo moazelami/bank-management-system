@@ -1,5 +1,3 @@
-ALTER SESSION SET CURRENT_SCHEMA = bank;
-
 CREATE OR REPLACE PROCEDURE sp_deposit (
     p_account_no IN NUMBER,
     p_amount     IN NUMBER
