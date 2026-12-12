@@ -29,11 +29,7 @@ bank-management-system/
 5. `<span>05_functions.sql</span>`
 6. `<span>06_triggers.sql</span>`
 
-شغّل كل ملف كـ **Script** (F5 في SQL Developer)، من connection بـ user `<span>bank</span>`. ولو الـ connection على user تاني، ابدأ بـ:
-
-```sql
-ALTER SESSION SET CURRENT_SCHEMA = bank;
-```
+شغّل ملفات SQL بالترتيب من connection باسم المستخدم `BANK_APP`. لا تستخدم `ALTER SESSION SET CURRENT_SCHEMA`؛ يجب إنشاء الجداول والكائنات في schema المستخدم نفسه.
 
 ---
 

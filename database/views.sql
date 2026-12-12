@@ -1,5 +1,3 @@
-ALTER SESSION SET CURRENT_SCHEMA = bank;
-
 CREATE OR REPLACE VIEW v_client_accounts AS
 SELECT
     c.SSN,
